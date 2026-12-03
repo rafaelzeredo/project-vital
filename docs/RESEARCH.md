@@ -85,7 +85,8 @@ A reader with clinical training should review this copy before the app is shared
 
 ### Automated, `node --test tests/`
 
-19 tests, 19 pass. They cover time formatting, local date-time round trips, elapsed
+24 tests, 24 pass. Five guard hosting (offline cache list, relative paths, install
+tags). The other nineteen cover time formatting, local date-time round trips, elapsed
 time with pause and resume, record validation, calendar-day arithmetic across a
 daylight-saving change, the month grid, streaks, daily/weekly/monthly series, the
 eating window, plans and weight conversion, stage coverage of the timeline, breathing

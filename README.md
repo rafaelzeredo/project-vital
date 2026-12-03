@@ -67,7 +67,9 @@ install first and then start using it. Use "Export backup" in Settings from time
 node --test tests/
 ```
 
-19 unit tests cover the time, fasting, stage, breathing, reminder and data logic.
+24 tests: 19 cover the time, fasting, stage, breathing, reminder and data logic, and
+5 guard hosting (the offline cache list matches the files, no absolute paths, the
+install tags are present).
 
 `tests/webkit/` holds a small Swift harness that drives the app in the system
 WebKit engine (the engine Safari uses) at an iPhone-sized viewport, runs 14
