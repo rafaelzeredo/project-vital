@@ -1,0 +1,11 @@
+{
+  "name": "project-vital",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vital: a local-first fasting and breathwork PWA",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python3 -m http.server 4173"
+  }
+}

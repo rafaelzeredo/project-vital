@@ -1,0 +1,162 @@
+//#STEP onboarding
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = {};
+r.engine = navigator.userAgent.includes('AppleWebKit') && !window.chrome ? 'WebKit' : 'other';
+r.colorMix = CSS.supports('color', 'color-mix(in srgb, red 50%, blue)');
+r.dvh = CSS.supports('height', '100dvh');
+r.backdrop = CSS.supports('-webkit-backdrop-filter', 'blur(2px)');
+r.headingFont = getComputedStyle(q('.onboard h1')).fontFamily.split(',')[0];
+r.apis = { audio: !!(window.AudioContext || window.webkitAudioContext), speech: 'speechSynthesis' in window, share: !!navigator.share, storage: !!window.localStorage };
+r.title = q('.onboard h1').textContent;
+q('[data-ob=next]').click(); await w(200);
+r.blocked = q('[data-ob=next]').disabled;
+q('#ob-agree').click(); await w(100);
+q('[data-ob=next]').click(); await w(200);
+q('[data-plan="16:8"]').click(); await w(100);
+q('[data-ob=next]').click(); await w(200);
+window.__shot = q('.onboard h1').textContent;
+return r;
+
+//#STEP today-empty
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+q('[data-ob=next]').click(); await w(400);
+const st = JSON.parse(localStorage.getItem('vital:v1'));
+return { onboardGone: !q('.onboard'), plan: st.settings.plan.id, greeting: q('.head h1').textContent, tabs: [...document.querySelectorAll('#tabbar a')].map((a) => a.textContent.trim()), errs: window.__errs };
+
+//#STEP fast-running
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const pad = (n) => String(n).padStart(2, '0');
+const li = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const r = {};
+q('[data-act=today-start-fast]').click(); await w(1300);
+r.hash = location.hash; r.clock1 = q('#clock').textContent;
+q('[data-act=fast-edit-start]').click(); await w(300);
+r.inputType = q('#es-in').type;
+q('#es-in').value = li(Date.now() - 13.5 * 3600000);
+q('#es-save').click(); await w(700);
+r.clock2 = q('#clock').textContent; r.goal = q('#goal').textContent; r.stage = q('.stage-link .t').textContent;
+const arc = q('#dial .ring-arc');
+r.ringProgress = (1 - arc.getAttribute('stroke-dashoffset') / arc.dataset.c).toFixed(3);
+const st = JSON.parse(localStorage.getItem('vital:v1')).activeFast;
+r.expected = ((Date.now() - st.start) / (st.targetH * 3600000)).toFixed(3);
+return r;
+
+//#STEP fast-reload-check
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = {};
+q('[data-act=fast-pause]').click(); await w(300);
+const c1 = q('#clock').textContent; await w(1600);
+r.pauseFrozen = c1 === q('#clock').textContent;
+q('[data-act=fast-resume]').click(); await w(400);
+const st = JSON.parse(localStorage.getItem('vital:v1')).activeFast;
+const [h, m, s] = q('#clock').textContent.split(':').map(Number);
+r.shownVsReal = [h * 3600 + m * 60 + s, Math.floor((Date.now() - st.start - st.pausedMs) / 1000)];
+q('[data-act=fast-end]').click(); await w(300);
+q('[data-do=save]').click(); await w(500);
+const all = JSON.parse(localStorage.getItem('vital:v1'));
+r.saved = all.fasts.length; r.state = q('.dial .state').textContent.trim();
+return r;
+
+//#STEP history
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const pad = (n) => String(n).padStart(2, '0');
+const li = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const r = {};
+location.hash = '#/fast/history'; await w(400);
+for (let d = 1; d <= 4; d++) {
+  q('[data-act=fast-add]').click(); await w(200);
+  const end = new Date(); end.setDate(end.getDate() - d); end.setHours(11, 30, 0, 0);
+  q('#rf-start').value = li(end.getTime() - (15 + d) * 3600000); q('#rf-end').value = li(end.getTime());
+  q('#rf-save').click(); await w(300);
+}
+r.err = q('#rf-err')?.textContent || '';
+r.fasts = JSON.parse(localStorage.getItem('vital:v1')).fasts.length;
+r.calendarCells = document.querySelectorAll('.cal .day').length;
+r.marked = document.querySelectorAll('.cal .day.met, .cal .day.part').length;
+document.querySelector('[data-act=fast-edit]').click(); await w(300);
+r.editTitle = q('.sheet h2').textContent;
+q('.scrim [data-close]').click(); await w(300);
+return r;
+
+//#STEP insights
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+location.hash = '#/fast/insights'; await w(1200);
+const frames = await new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 < 500 ? requestAnimationFrame(f) : res(n); }; requestAnimationFrame(f); setTimeout(() => res(n), 900); });
+return { hidden: document.hidden, framesIn500ms: frames, pageOpacity: getComputedStyle(q('#main')).opacity, stats: [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' ')), bars: document.querySelectorAll('.chart .bar').length };
+
+//#STEP body-timeline
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = { stages: [] };
+location.hash = '#/body'; await w(600);
+const ruler = q('#ruler');
+for (const h of [1, 6, 10, 14, 20, 26]) { ruler.scrollLeft = h * 46; await w(250); r.stages.push(`${q('#hour').textContent} ${q('#stage-title h2').textContent}`); }
+r.sceneSvg = !!q('#scene svg'); r.rulerScrollable = ruler.scrollWidth > ruler.clientWidth * 3;
+ruler.scrollLeft = 14 * 46; await w(600);
+return r;
+
+//#STEP breathe-home
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+location.hash = '#/breathe'; await w(500);
+const click = async (sel, n = 1) => { for (let i = 0; i < n; i++) { q(sel).click(); await w(70); } };
+await click('[data-k=b-rounds][data-d="-1"]', 2);
+await click('[data-k=b-breaths][data-d="-1"]', 4);
+await click('[data-k=b-recovery][data-d="-1"]', 2);
+await click('[data-act="seg:pace"][data-v=fast]');
+q('[data-toggle=b-meditation]').click(); await w(150);
+const b = JSON.parse(localStorage.getItem('vital:v1')).settings.breath;
+return { rounds: b.rounds, breaths: b.breaths, pace: b.pace, recovery: b.recoveryHold, meditation: b.meditation, summary: q('.breathe-hero p').textContent };
+
+//#STEP session-breathing
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = {};
+q('[data-act=breath-start]').click(); await w(300);
+r.safety = q('.sheet h2')?.textContent;
+q('#safe-ok').click(); await w(500);
+r.phase0 = q('.player').dataset.phase;
+const t = Date.now(); while (q('.player').dataset.phase !== 'breathe' && Date.now() - t < 8000) await w(100);
+await w(2600);
+r.phase = q('.player').dataset.phase; r.breath = q('#p-big').textContent; r.line = q('#p-line').textContent; r.scale = q('#p-ball').style.getPropertyValue('--s');
+r.scales = []; for (let i = 0; i < 6; i++) { await w(300); r.scales.push(Number(q('#p-ball').style.getPropertyValue('--s')).toFixed(2)); }
+r.playerOpacity = getComputedStyle(q('.player')).opacity;
+const A = await import('./js/audio.js');
+r.audioState = A.audioState();
+return r;
+
+//#STEP session-hold
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = {};
+let t = Date.now(); while (q('.player').dataset.phase !== 'hold' && Date.now() - t < 40000) await w(100);
+r.reachedHold = q('.player').dataset.phase === 'hold';
+const h0 = Date.now(); await w(4200);
+r.holdShown = q('#p-big').textContent; r.holdRealSec = ((Date.now() - h0) / 1000).toFixed(1);
+return r;
+
+//#STEP session-summary
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = {};
+q('[data-p=breathe]').click(); await w(200);
+r.afterTap = q('.player').dataset.phase;
+let t = Date.now(); while (q('.player').dataset.phase !== 'done' && Date.now() - t < 30000) await w(100);
+r.final = q('.player').dataset.phase;
+const s = JSON.parse(localStorage.getItem('vital:v1')).sessions;
+r.sessions = s.length; r.holdSec = (s[0].rounds[0].retentionMs / 1000).toFixed(1); r.completed = s[0].completed;
+r.summary = q('.summary h2').textContent;
+return r;
+
+//#STEP progress
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+q('[data-p=close]').click(); await w(300);
+location.hash = '#/breathe/progress'; await w(600);
+return { stats: [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' ')), milestones: document.querySelectorAll('.mile').length, done: document.querySelectorAll('.mile.done').length };
+
+//#STEP settings
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+location.hash = '#/today'; await w(500);
+q('[data-act=settings]').click(); await w(500);
+return { groups: [...document.querySelectorAll('.sheet .group > .h3')].map((e) => e.textContent), notif: q('[data-s=notif]').textContent.trim(), timeInput: (() => { const i = document.createElement('input'); i.type = 'time'; return i.type; })() };
+
+//#STEP today-final
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+q('.scrim [data-close]').click(); await w(500);
+window.scrollTo(0, 0);
+return { hero: q('.today-hero').innerText.replace(/\n/g, ' | '), progress: [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' ')), errors: window.__errs };

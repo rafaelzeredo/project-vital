@@ -1,0 +1,224 @@
+import { HOUR, MIN, dayKey, startOfDay, addDays, addMonths, startOfWeek, startOfMonth } from './time.js';
+
+export const MAX_FAST_H = 24;
+
+export const PRESETS = [
+  { id: '12:12', fastH: 12, name: '12:12', note: 'A gentle overnight rhythm. A common place to begin.' },
+  { id: '14:10', fastH: 14, name: '14:10', note: 'A slightly longer overnight fast with a ten-hour eating window.' },
+  { id: '16:8', fastH: 16, name: '16:8', note: 'The most widely followed schedule: eat within eight hours.' },
+  { id: '18:6', fastH: 18, name: '18:6', note: 'A six-hour eating window. For people already at ease with 16:8.' },
+  { id: '20:4', fastH: 20, name: '20:4', note: 'A four-hour eating window. Demanding; not a starting point.' },
+  { id: 'omad', fastH: 23, name: 'OMAD', note: 'One meal a day. Demanding; best discussed with a clinician first.' },
+];
+
+export function planLabel(plan) {
+  const p = PRESETS.find((x) => x.id === plan.id);
+  if (p) return p.name;
+  const eat = 24 - plan.fastH;
+  const f = (n) => (Number.isInteger(n) ? n : n.toFixed(1));
+  return `${f(plan.fastH)}:${f(eat)}`;
+}
+
+export function clampFastHours(h) {
+  if (!Number.isFinite(h)) return 16;
+  return Math.min(MAX_FAST_H, Math.max(1, Math.round(h * 2) / 2));
+}
+
+// --- Active fast -----------------------------------------------------------
+// active = { start, targetH, planId, pausedAt|null, pausedMs }
+// Elapsed time is always derived from timestamps, never from a running counter.
+
+export function startFast(now, plan) {
+  return { start: now, targetH: plan.fastH, planId: plan.id, pausedAt: null, pausedMs: 0, goalNotified: false };
+}
+
+export function elapsedMs(active, now) {
+  if (!active) return 0;
+  const end = active.pausedAt ?? now;
+  return Math.max(0, end - active.start - (active.pausedMs || 0));
+}
+
+export function pauseFast(active, now) {
+  if (!active || active.pausedAt) return active;
+  return { ...active, pausedAt: now };
+}
+
+export function resumeFast(active, now) {
+  if (!active || !active.pausedAt) return active;
+  return { ...active, pausedMs: (active.pausedMs || 0) + Math.max(0, now - active.pausedAt), pausedAt: null };
+}
+
+export function goalTime(active, now) {
+  // Wall-clock moment the target is reached, given pauses so far.
+  const remaining = active.targetH * HOUR - elapsedMs(active, now);
+  return (active.pausedAt ?? now) + remaining;
+}
+
+let seq = 0;
+export const newId = (now = Date.now()) => `${now.toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+export function finishFast(active, now) {
+  const a = resumeFast(active, now);
+  return { id: newId(now), start: a.start, end: now, pausedMs: a.pausedMs || 0, targetH: a.targetH, planId: a.planId };
+}
+
+// --- Records ---------------------------------------------------------------
+
+export const recordDuration = (r) => Math.max(0, r.end - r.start - (r.pausedMs || 0));
+export const goalMet = (r) => recordDuration(r) >= r.targetH * HOUR;
+
+// Returns an error message, or null when the times are acceptable.
+export function validateTimes(start, end, now, others = [], selfId = null) {
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return 'Enter both a start and an end time.';
+  if (end <= start) return 'The end time must be after the start time.';
+  if (end > now + MIN) return 'A fast cannot end in the future.';
+  if (end - start > 48 * HOUR) return 'That is longer than 48 hours. Check the dates.';
+  const clash = others.find((r) => r.id !== selfId && start < r.end && end > r.start);
+  if (clash) return 'These times overlap another recorded fast.';
+  return null;
+}
+
+export function validateStart(start, now, others = []) {
+  if (!Number.isFinite(start)) return 'Enter a start time.';
+  if (start > now + MIN) return 'The start time cannot be in the future.';
+  if (now - start > 48 * HOUR) return 'That is more than 48 hours ago. Check the date.';
+  if (others.some((r) => start < r.end)) return 'That start time overlaps a recorded fast.';
+  return null;
+}
+
+export function sortRecords(records) {
+  return [...records].sort((a, b) => b.end - a.end);
+}
+
+// A fast belongs to the local calendar day on which it ended.
+export function byEndDay(records) {
+  const map = new Map();
+  for (const r of records) {
+    const k = dayKey(r.end);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(r);
+  }
+  return map;
+}
+
+const sumH = (rs) => rs.reduce((t, r) => t + recordDuration(r), 0) / HOUR;
+
+export function summary(records) {
+  if (!records.length) return { count: 0, totalH: 0, avgH: 0, longestH: 0, goalRate: 0 };
+  const durs = records.map(recordDuration);
+  const total = durs.reduce((a, b) => a + b, 0);
+  return {
+    count: records.length,
+    totalH: total / HOUR,
+    avgH: total / records.length / HOUR,
+    longestH: Math.max(...durs) / HOUR,
+    goalRate: records.filter(goalMet).length / records.length,
+  };
+}
+
+export function inRange(records, from, to) {
+  return records.filter((r) => r.end >= from && r.end < to);
+}
+
+export function dailySeries(records, now, days = 7) {
+  const map = byEndDay(records);
+  const out = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const ts = addDays(startOfDay(now), -i);
+    const rs = map.get(dayKey(ts)) || [];
+    out.push({ ts, key: dayKey(ts), label: new Date(ts).toLocaleDateString([], { weekday: 'narrow' }), hours: sumH(rs), goal: rs.some(goalMet) });
+  }
+  return out;
+}
+
+export function weeklySeries(records, now, weeks = 8, weekStart = 1) {
+  const out = [];
+  const thisWeek = startOfWeek(now, weekStart);
+  for (let i = weeks - 1; i >= 0; i--) {
+    const from = addDays(thisWeek, -7 * i);
+    const rs = inRange(records, from, addDays(from, 7));
+    const d = new Date(from);
+    out.push({ ts: from, label: `${d.getDate()}/${d.getMonth() + 1}`, hours: sumH(rs), goal: rs.length > 0 && rs.every(goalMet) });
+  }
+  return out;
+}
+
+export function monthlySeries(records, now, months = 6) {
+  const out = [];
+  const thisMonth = startOfMonth(now);
+  for (let i = months - 1; i >= 0; i--) {
+    const from = addMonths(thisMonth, -i);
+    const rs = inRange(records, from, addMonths(from, 1));
+    out.push({ ts: from, label: new Date(from).toLocaleDateString([], { month: 'short' }), hours: sumH(rs), goal: false });
+  }
+  return out;
+}
+
+export function rangeFor(mode, now, weekStart = 1) {
+  if (mode === 'weekly') return [addDays(startOfWeek(now, weekStart), -49), addDays(startOfWeek(now, weekStart), 7)];
+  if (mode === 'monthly') return [addMonths(startOfMonth(now), -5), addMonths(startOfMonth(now), 1)];
+  return [addDays(startOfDay(now), -6), addDays(startOfDay(now), 1)];
+}
+
+// Streak of consecutive calendar days with at least one qualifying entry.
+// An unfinished today never breaks a streak.
+export function dayStreaks(keys, now) {
+  const set = new Set(keys);
+  if (!set.size) return { current: 0, best: 0 };
+  let cursor = startOfDay(now);
+  if (!set.has(dayKey(cursor))) cursor = addDays(cursor, -1);
+  let current = 0;
+  while (set.has(dayKey(cursor))) { current++; cursor = addDays(cursor, -1); }
+
+  const sorted = [...set].sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of sorted) {
+    const [y, m, d] = k.split('-').map(Number);
+    const ts = new Date(y, m - 1, d).getTime();
+    run = prev !== null && dayKey(addDays(prev, 1)) === k ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = ts;
+  }
+  return { current, best: Math.max(best, current) };
+}
+
+export function fastStreaks(records, now) {
+  return dayStreaks(records.filter(goalMet).map((r) => dayKey(r.end)), now);
+}
+
+// Share of days with a goal-met fast, over the last `days` days or since the
+// first record, whichever is shorter.
+export function consistency(records, now, days = 30) {
+  if (!records.length) return { rate: 0, hit: 0, span: 0 };
+  const first = Math.min(...records.map((r) => r.end));
+  const keys = new Set(records.filter(goalMet).map((r) => dayKey(r.end)));
+  let span = 0, hit = 0;
+  for (let i = 0; i < days; i++) {
+    const ts = addDays(startOfDay(now), -i);
+    if (ts < startOfDay(first)) break;
+    span++;
+    if (keys.has(dayKey(ts))) hit++;
+  }
+  return { rate: span ? hit / span : 0, hit, span };
+}
+
+// Eating window that follows the most recent fast.
+export function eatingWindow(lastEnd, plan, now) {
+  if (!lastEnd) return null;
+  const length = Math.max(0, 24 - plan.fastH) * HOUR;
+  const since = now - lastEnd;
+  if (since < 0 || since > 24 * HOUR) return null;
+  return { since, length, closesAt: lastEnd + length, remaining: lastEnd + length - now, open: since < length };
+}
+
+// --- Weight ----------------------------------------------------------------
+
+export const KG_PER_LB = 0.45359237;
+export const toDisplayWeight = (kg, unit) => (unit === 'lb' ? kg / KG_PER_LB : kg);
+export const fromDisplayWeight = (v, unit) => (unit === 'lb' ? v * KG_PER_LB : v);
+
+export function weightTrend(weights) {
+  const s = [...weights].sort((a, b) => a.ts - b.ts);
+  if (!s.length) return null;
+  return { first: s[0], latest: s[s.length - 1], change: s[s.length - 1].kg - s[0].kg, count: s.length };
+}
