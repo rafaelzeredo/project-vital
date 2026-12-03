@@ -1,6 +1,8 @@
 # Research, scope and test record
 
-Written 2 December 2026 for version 1.0.0.
+Written 2 December 2026 for version 1.0.0. Section 5, added 3 December 2026, records
+what changed in 1.1.0 and how it was tested; where it differs from the sections above,
+section 5 is the current state.
 
 ## 1. What was researched, and how
 
@@ -79,7 +81,7 @@ A reader with clinical training should review this copy before the app is shared
 | Notifications while the app is closed | Needs a push server; replaced by in-app reminders and a calendar file |
 | Apple Watch, Apple Health, heart rate, widgets | Native-only |
 | Custom music upload, recorded voice guides | Kept to synthesised sound and the device's own voices; no audio to license |
-| Other languages | English only in 1.0 |
+| Languages other than English and Portuguese | Portuguese was added in 1.1; no others |
 
 ## 4. Test record
 
@@ -154,3 +156,65 @@ hidden views. With a visible window both were correct.
 - **Long real durations.** Multi-hour fasts were simulated by moving the start time,
   not by waiting.
 - **Storage eviction** by iOS after long disuse.
+
+## 5. Version 1.1.0 (3 December 2026)
+
+Changes asked for by the owner after trying 1.0.0 on the live site.
+
+### What changed
+
+- **Fast and Body are one tab.** The app has three tabs: Today, Fast, Breathe. The old
+  `#/body` address opens the Fast tab.
+- **Stages on the ring.** Each stage is an icon on the fasting ring at the hour it
+  typically begins (angle = start hour / goal hours). Stages that begin at or after the
+  goal are not on the ring, and an icon that would land within 26 degrees of the top
+  one is left out. Icons are outlined before their hour, filled after it, and the
+  current one glows. Tapping one opens a sheet with the animated scene, name,
+  approximate range, the clock time it falls at in this fast, the explanation, and
+  Previous / Next through all six stages. With no fast running the ring previews the
+  plan; during the eating window the six icons are listed under the dial.
+- **Removed:** the hour ruler, the trend curves, the per-stage "what varies" text and
+  the evidence labels. The ranges are still worded as approximate ("Roughly 12-16
+  hours"), and the autophagy stage still says that most research is in animals and
+  cells and that timing in people is still being studied.
+- **Fewer notices.** One line remains in the stage sheet: "This is education, not
+  medical advice. Fasting is not suitable for everyone. Read who should not fast
+  without medical guidance." The list of who should not fast is unchanged in the
+  onboarding and in Settings > Health and safety. The repeated "Vital does not measure
+  anything" statements were removed; the app still makes no measurement claim anywhere.
+  The breathing safety guidance is unchanged.
+- **English and Portuguese.** An EN | PT button on every page, in the onboarding and in
+  Settings switches all text. Dates and decimals follow the language; the 12/24-hour
+  clock follows the device. The voice guide uses a voice in the chosen language. The
+  four built-in reminders are translated until the user renames them. The choice is
+  stored with the data and kept through backup, import and erase. The Portuguese was
+  written by the same author as the English and has not been reviewed by a second person.
+
+### Tests
+
+- `node --test tests/`: 28 tests, 28 pass. New: ring-icon angles and the overlap rule
+  for eleven plan lengths; every stage, plan note, reminder title, date word and
+  validation message changes with the language; the stored language survives
+  normalisation and import; no `L()` call has only one language; no date is formatted
+  with the browser's default locale.
+- Chromium at 375 x 812, by hand through the page: ring icons on idle, running and
+  eating-window states; past / now / next states with a fast moved to 13.2 h; the sheet
+  opened from the ring, from the stage card and from the Today card; Previous and Next
+  to both ends; every tab, sub-tab and sheet read in Portuguese with no English left
+  except user-typed reminder names; language switched from the page button, from
+  Settings and inside the onboarding (the ticked health notice stays ticked); a full
+  breathing session in Portuguese through the summary; no console errors.
+- WebKit, 390 x 844: 15 scripted steps, all passed, no script errors. New checks: the
+  icons lie on the ring (distance from centre within 3 % of the ring radius); icon
+  states for a 16-hour fast at 13.5 h are past, past, past, now; the old Body address
+  lands on Fast; all six stages are reached with Next; the last step switches to
+  Portuguese and reads the tabs, date, settings groups, reminder names and stage sheet.
+
+### Not tested in 1.1.0
+
+- A physical iPhone, as before.
+- The Portuguese voice guide by ear: voices are chosen by language code, and which
+  Portuguese voices exist depends on the device.
+- Reminder and goal notifications in Portuguese were not triggered; only their code was read.
+- The goal-reached state and the offline reload were not repeated by hand for 1.1.0.
+

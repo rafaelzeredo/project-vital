@@ -1,15 +1,17 @@
 import { HOUR, MIN, dayKey, startOfDay, addDays, addMonths, startOfWeek, startOfMonth } from './time.js';
+import { L, locale } from './i18n.js';
 
 export const MAX_FAST_H = 24;
 
-export const PRESETS = [
-  { id: '12:12', fastH: 12, name: '12:12', note: 'A gentle overnight rhythm. A common place to begin.' },
-  { id: '14:10', fastH: 14, name: '14:10', note: 'A slightly longer overnight fast with a ten-hour eating window.' },
-  { id: '16:8', fastH: 16, name: '16:8', note: 'The most widely followed schedule: eat within eight hours.' },
-  { id: '18:6', fastH: 18, name: '18:6', note: 'A six-hour eating window. For people already at ease with 16:8.' },
-  { id: '20:4', fastH: 20, name: '20:4', note: 'A four-hour eating window. Demanding; not a starting point.' },
-  { id: 'omad', fastH: 23, name: 'OMAD', note: 'One meal a day. Demanding; best discussed with a clinician first.' },
+const PRESET_DEFS = [
+  ['12:12', 12, '12:12', 'A gentle overnight rhythm. A good place to begin.', 'Um ritmo noturno suave. Um bom começo.'],
+  ['14:10', 14, '14:10', 'A slightly longer overnight fast with a ten-hour eating window.', 'Um jejum noturno um pouco mais longo, com dez horas para comer.'],
+  ['16:8', 16, '16:8', 'The most widely followed schedule: eat within eight hours.', 'O plano mais seguido: comer dentro de oito horas.'],
+  ['18:6', 18, '18:6', 'A six-hour eating window. For people already at ease with 16:8.', 'Seis horas para comer. Para quem já está à vontade com o 16:8.'],
+  ['20:4', 20, '20:4', 'A four-hour eating window. For experienced fasters.', 'Quatro horas para comer. Para quem já tem experiência.'],
+  ['omad', 23, 'OMAD', 'One meal a day. The most demanding plan.', 'Uma refeição por dia. O plano mais exigente.'],
 ];
+export const PRESETS = PRESET_DEFS.map(([id, fastH, name, en, pt]) => ({ id, fastH, name, get note() { return L(en, pt); } }));
 
 export function planLabel(plan) {
   const p = PRESETS.find((x) => x.id === plan.id);
@@ -69,20 +71,20 @@ export const goalMet = (r) => recordDuration(r) >= r.targetH * HOUR;
 
 // Returns an error message, or null when the times are acceptable.
 export function validateTimes(start, end, now, others = [], selfId = null) {
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return 'Enter both a start and an end time.';
-  if (end <= start) return 'The end time must be after the start time.';
-  if (end > now + MIN) return 'A fast cannot end in the future.';
-  if (end - start > 48 * HOUR) return 'That is longer than 48 hours. Check the dates.';
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return L('Enter both a start and an end time.', 'Informe o início e o fim.');
+  if (end <= start) return L('The end time must be after the start time.', 'O fim precisa ser depois do início.');
+  if (end > now + MIN) return L('A fast cannot end in the future.', 'Um jejum não pode terminar no futuro.');
+  if (end - start > 48 * HOUR) return L('That is longer than 48 hours. Check the dates.', 'Isso passa de 48 horas. Confira as datas.');
   const clash = others.find((r) => r.id !== selfId && start < r.end && end > r.start);
-  if (clash) return 'These times overlap another recorded fast.';
+  if (clash) return L('These times overlap another recorded fast.', 'Esses horários se sobrepõem a outro jejum registrado.');
   return null;
 }
 
 export function validateStart(start, now, others = []) {
-  if (!Number.isFinite(start)) return 'Enter a start time.';
-  if (start > now + MIN) return 'The start time cannot be in the future.';
-  if (now - start > 48 * HOUR) return 'That is more than 48 hours ago. Check the date.';
-  if (others.some((r) => start < r.end)) return 'That start time overlaps a recorded fast.';
+  if (!Number.isFinite(start)) return L('Enter a start time.', 'Informe o início.');
+  if (start > now + MIN) return L('The start time cannot be in the future.', 'O início não pode ser no futuro.');
+  if (now - start > 48 * HOUR) return L('That is more than 48 hours ago. Check the date.', 'Isso foi há mais de 48 horas. Confira a data.');
+  if (others.some((r) => start < r.end)) return L('That start time overlaps a recorded fast.', 'Esse início se sobrepõe a um jejum registrado.');
   return null;
 }
 
@@ -126,7 +128,7 @@ export function dailySeries(records, now, days = 7) {
   for (let i = days - 1; i >= 0; i--) {
     const ts = addDays(startOfDay(now), -i);
     const rs = map.get(dayKey(ts)) || [];
-    out.push({ ts, key: dayKey(ts), label: new Date(ts).toLocaleDateString([], { weekday: 'narrow' }), hours: sumH(rs), goal: rs.some(goalMet) });
+    out.push({ ts, key: dayKey(ts), label: new Date(ts).toLocaleDateString(locale(), { weekday: 'narrow' }).toUpperCase(), hours: sumH(rs), goal: rs.some(goalMet) });
   }
   return out;
 }
@@ -149,7 +151,7 @@ export function monthlySeries(records, now, months = 6) {
   for (let i = months - 1; i >= 0; i--) {
     const from = addMonths(thisMonth, -i);
     const rs = inRange(records, from, addMonths(from, 1));
-    out.push({ ts: from, label: new Date(from).toLocaleDateString([], { month: 'short' }), hours: sumH(rs), goal: false });
+    out.push({ ts: from, label: new Date(from).toLocaleDateString(locale(), { month: 'short' }).replace('.', ''), hours: sumH(rs), goal: false });
   }
   return out;
 }

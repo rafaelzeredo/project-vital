@@ -1,4 +1,5 @@
 import { dayKey, pad, MIN } from './time.js';
+import { L } from './i18n.js';
 
 export const DEFAULT_REMINDERS = [
   { id: 'fast-start', title: 'Start your fast', time: '20:00', days: [0, 1, 2, 3, 4, 5, 6], on: false },
@@ -6,6 +7,18 @@ export const DEFAULT_REMINDERS = [
   { id: 'water', title: 'Drink some water', time: '15:00', days: [0, 1, 2, 3, 4, 5, 6], on: false },
   { id: 'breathe', title: 'Take a breathing session', time: '07:30', days: [0, 1, 2, 3, 4, 5, 6], on: false },
 ];
+
+// The built-in reminders follow the app language until the user renames them.
+const DEFAULT_TITLES = {
+  'fast-start': ['Start your fast', 'Comece seu jejum'],
+  'eat-open': ['Eating window opens', 'Janela de alimentação abre'],
+  water: ['Drink some water', 'Beba água'],
+  breathe: ['Take a breathing session', 'Faça uma sessão de respiração'],
+};
+export function reminderTitle(r) {
+  const d = DEFAULT_TITLES[r.id];
+  return d && d.includes(r.title) ? L(d[0], d[1]) : r.title;
+}
 
 const LATE_LIMIT = 90 * MIN; // a reminder missed by more than this is skipped
 
@@ -47,7 +60,7 @@ export function buildICS(reminders, now) {
     const rule = r.days.length === 7 ? 'FREQ=DAILY' : `FREQ=WEEKLY;BYDAY=${[...r.days].sort().map((n) => BYDAY[n]).join(',')}`;
     lines.push('BEGIN:VEVENT', `UID:vital-${r.id}@vital.local`, `DTSTAMP:${stamp}`,
       `DTSTART:${date}T${r.time.replace(':', '')}00`, 'DURATION:PT5M', `RRULE:${rule}`,
-      `SUMMARY:${esc(r.title)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(r.title)}`, 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT');
+      `SUMMARY:${esc(reminderTitle(r))}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(reminderTitle(r))}`, 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
   return lines.join('\r\n') + '\r\n';

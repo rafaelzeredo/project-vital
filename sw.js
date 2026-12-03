@@ -1,11 +1,11 @@
 // Offline shell. Network first (so updates arrive immediately when online),
 // falling back to the cached copy when the network is slow or unavailable.
-const CACHE = 'vital-v1.0.0';
+const CACHE = 'vital-v1.1.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/audio.js',
-  'js/lib/time.js', 'js/lib/fasting.js', 'js/lib/stages.js', 'js/lib/breath.js', 'js/lib/reminders.js', 'js/lib/data.js',
-  'js/ui/kit.js', 'js/ui/today.js', 'js/ui/fast.js', 'js/ui/body.js', 'js/ui/breathe.js', 'js/ui/session.js',
+  'js/lib/i18n.js', 'js/lib/time.js', 'js/lib/fasting.js', 'js/lib/stages.js', 'js/lib/breath.js', 'js/lib/reminders.js', 'js/lib/data.js',
+  'js/ui/kit.js', 'js/ui/today.js', 'js/ui/fast.js', 'js/ui/stageview.js', 'js/ui/breathe.js', 'js/ui/session.js',
   'js/ui/settings.js', 'js/ui/onboarding.js', 'js/ui/remind.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
 ];

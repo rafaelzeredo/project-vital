@@ -1,8 +1,8 @@
 # Vital
 
-A private, local-first wellness app for iPhone: an intermittent fasting timer, an
-educational "body timeline" of what tends to happen as a fast goes on, and guided
-breathwork with breath holds and optional meditation.
+A private, local-first wellness app for iPhone: an intermittent fasting timer with
+the stages of a fast shown on its ring, and guided breathwork with breath holds and
+optional meditation. In English and Portuguese.
 
 **Live: https://rafaelzeredo.github.io/project-vital/**
 
@@ -16,19 +16,16 @@ no paid tier. Everything you record stays in the browser on your device.
   timestamps, so it is correct after a reload, a locked phone or a closed tab.
 - Plans 12:12, 14:10, 16:8, 18:6, 20:4 and OMAD, plus a custom length from 1 to 24 hours.
 - Eating-window countdown after a fast ends.
-- Circular and linear progress, with the typical stage for the current hour.
+- Circular and linear progress. The stages of a fast sit on the ring as icons at the
+  hour each one typically begins: filled once passed, glowing for the current one.
+  Tap an icon for an animated scene, the approximate time range, the clock time it
+  falls at in this fast, and a short explanation. All six stages can be browsed
+  from there, whether or not a fast is running.
 - History with a month calendar; add past fasts, correct start and end times, delete.
 - Insights by day, week and month: hours, average, total, longest, streaks, consistency.
 - Weight log (kg or lb) with a trend chart; water log with a daily goal.
 - Reminders: in-app while Vital is open, and a calendar file (.ics) with repeating
   alerts for when it is closed.
-
-**Body timeline**
-- Six stages from the last meal to about 28 hours, each with an animated scene,
-  an approximate time range, a plain explanation, what varies between people and
-  how well established the science is.
-- It follows the running fast, or can be explored freely by dragging.
-- It is a teaching guide. Vital never measures anything inside the body and says so.
 
 **Breathe**
 - Rhythmic breathing with an animated circle; adjustable breath count and pace.
@@ -39,6 +36,9 @@ no paid tier. Everything you record stays in the browser on your device.
 - History, round-by-round detail, personal bests, streaks and milestones.
 
 **Everywhere**
+- English and Portuguese: the EN | PT button at the top of every page (and in
+  Settings) switches all text, dates, numbers and the spoken guidance. It starts in
+  the device's language.
 - Today dashboard, onboarding with a health notice, export and import of all data,
   works offline once loaded, installable on the Home Screen.
 
@@ -69,12 +69,13 @@ install first and then start using it. Use "Export backup" in Settings from time
 node --test tests/
 ```
 
-24 tests: 19 cover the time, fasting, stage, breathing, reminder and data logic, and
-5 guard hosting (the offline cache list matches the files, no absolute paths, the
-install tags are present).
+28 tests: 23 cover the time, fasting, stage, ring-icon, language, breathing, reminder
+and data logic, and 5 guard hosting (the offline cache list matches the files, no
+absolute paths, the install tags are present). One of them fails if any screen text
+is written in only one language.
 
 `tests/webkit/` holds a small Swift harness that drives the app in the system
-WebKit engine (the engine Safari uses) at an iPhone-sized viewport, runs 14
+WebKit engine (the engine Safari uses) at an iPhone-sized viewport, runs 15
 scripted steps and saves a screenshot of each. macOS only; it opens a small window
 at the right edge of the screen while it runs.
 
@@ -87,15 +88,18 @@ swift tests/webkit/harness.swift "http://localhost:4173/" tests/webkit/steps.js 
 | Path | Role |
 |---|---|
 | `index.html`, `css/app.css` | Shell and the whole design system |
-| `js/lib/` | Pure logic with no DOM: time, fasting, stages, breath, reminders, data |
+| `js/lib/` | Pure logic with no DOM: i18n, time, fasting, stages, breath, reminders, data |
 | `js/store.js` | State in `localStorage` (`vital:v1`), import and export |
 | `js/audio.js` | Synthesised sound (Web Audio), voice and vibration |
-| `js/ui/` | Views: today, fast, body, breathe, session, settings, onboarding |
+| `js/ui/` | Views: today, fast, stageview (ring icons and stage sheet), breathe, session, settings, onboarding |
 | `sw.js`, `manifest.webmanifest` | Offline cache and installability |
 
 Times are stored as UTC epoch milliseconds and shown in the device's current
 timezone. A fast belongs to the local day on which it ended. Day arithmetic uses
 calendar days, so daylight-saving changes do not shift records.
+
+Text is written in place as `L('English', 'Português')` (see `js/lib/i18n.js`); there
+are no separate translation files.
 
 When files change, raise the cache name in `sw.js` and keep its file list complete
 (a test fails if the list and the files disagree).
@@ -129,6 +133,6 @@ eating disorder, or take glucose-lowering medication. The app caps plans at 24 h
 and does not recommend extended fasting. Never practise breath holds in or near water,
 while driving, or standing.
 
-The body timeline and the ideas of a "body status" tracker and round-based breathing
-are common to many apps. All text, artwork, icons, sounds and interface design here
+Showing the stages of a fast around a timer ring, a "body status" tracker and
+round-based breathing are ideas common to many apps. All text, artwork, icons, sounds and interface design here
 are original.

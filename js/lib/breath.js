@@ -1,5 +1,6 @@
 import { dayKey } from './time.js';
 import { dayStreaks } from './fasting.js';
+import { L } from './i18n.js';
 
 // Seconds per full breath (in + out).
 export const PACES = { slow: 5.2, medium: 3.6, fast: 2.4 };
@@ -71,15 +72,15 @@ export function milestones(sessions, now) {
   };
   const out = [];
   for (const n of COUNT_MARKS) {
-    out.push({ id: `count-${n}`, title: n === 1 ? 'First session' : `${n} sessions`, detail: n === 1 ? 'Complete one session.' : `Complete ${n} sessions.`,
+    out.push({ id: `count-${n}`, title: n === 1 ? L('First session', 'Primeira sessão') : L(`${n} sessions`, `${n} sessões`), detail: n === 1 ? L('Complete one session.', 'Conclua uma sessão.') : L(`Complete ${n} sessions.`, `Conclua ${n} sessões.`),
       done: st.total >= n, at: firstWhere((list) => list.length >= n), progress: Math.min(1, st.total / n) });
   }
   for (const sec of HOLD_MARKS) {
-    out.push({ id: `hold-${sec}`, title: `${sec >= 120 ? sec / 60 + ' minute' : sec + ' second'} hold`, detail: 'Reached at your own pace, never forced.',
+    out.push({ id: `hold-${sec}`, title: sec >= 120 ? L(`${sec / 60} minute hold`, `Retenção de ${sec / 60} minutos`) : L(`${sec} second hold`, `Retenção de ${sec} segundos`), detail: L('Reached at your own pace, never forced.', 'Alcançada no seu ritmo, nunca forçada.'),
       done: st.best >= sec * 1000, at: firstWhere((list) => list.some((s) => sessionBest(s) >= sec * 1000)), progress: Math.min(1, st.best / (sec * 1000)) });
   }
   for (const d of STREAK_MARKS) {
-    out.push({ id: `streak-${d}`, title: `${d}-day streak`, detail: `Practise ${d} days in a row.`,
+    out.push({ id: `streak-${d}`, title: L(`${d}-day streak`, `Sequência de ${d} dias`), detail: L(`Practise ${d} days in a row.`, `Pratique ${d} dias seguidos.`),
       done: st.streak.best >= d, at: null, progress: Math.min(1, st.streak.best / d) });
   }
   return out;

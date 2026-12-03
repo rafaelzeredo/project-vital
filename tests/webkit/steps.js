@@ -8,6 +8,10 @@ r.backdrop = CSS.supports('-webkit-backdrop-filter', 'blur(2px)');
 r.headingFont = getComputedStyle(q('.onboard h1')).fontFamily.split(',')[0];
 r.apis = { audio: !!(window.AudioContext || window.webkitAudioContext), speech: 'speechSynthesis' in window, share: !!navigator.share, storage: !!window.localStorage };
 r.title = q('.onboard h1').textContent;
+q('.onboard .lang-btn').click(); await w(200);
+r.titlePt = q('.onboard h1').textContent; r.htmlLangPt = document.documentElement.lang;
+q('.onboard .lang-btn').click(); await w(200);
+r.titleBack = q('.onboard h1').textContent;
 q('[data-ob=next]').click(); await w(200);
 r.blocked = q('[data-ob=next]').disabled;
 q('#ob-agree').click(); await w(100);
@@ -39,6 +43,15 @@ const arc = q('#dial .ring-arc');
 r.ringProgress = (1 - arc.getAttribute('stroke-dashoffset') / arc.dataset.c).toFixed(3);
 const st = JSON.parse(localStorage.getItem('vital:v1')).activeFast;
 r.expected = ((Date.now() - st.start) / (st.targetH * 3600000)).toFixed(3);
+// Stage icons on the ring: one per stage that starts before the goal.
+const marks = [...document.querySelectorAll('#dial .mark')];
+r.ringIcons = marks.map((m) => m.className.replace('mark', '').trim());
+const box = q('#dial').getBoundingClientRect();
+r.iconsOnRing = marks.every((m) => { const b = m.getBoundingClientRect(); const d = Math.hypot(b.left + b.width / 2 - (box.left + box.width / 2), b.top + b.height / 2 - (box.top + box.height / 2)); return Math.abs(d / (box.width / 2) - 0.88) < 0.03; });
+q('#dial .mark.now').click(); await w(400);
+r.sheet = q('.sheet h2').textContent; r.sheetStage = q('.stage-title h3').textContent; r.sheetScene = !!q('.sheet .scene svg');
+r.notices = document.querySelectorAll('.sheet .notice').length;
+q('.scrim [data-close]').click(); await w(300);
 return r;
 
 //#STEP fast-reload-check
@@ -84,14 +97,20 @@ location.hash = '#/fast/insights'; await w(1200);
 const frames = await new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 < 500 ? requestAnimationFrame(f) : res(n); }; requestAnimationFrame(f); setTimeout(() => res(n), 900); });
 return { hidden: document.hidden, framesIn500ms: frames, pageOpacity: getComputedStyle(q('#main')).opacity, stats: [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' ')), bars: document.querySelectorAll('.chart .bar').length };
 
-//#STEP body-timeline
+//#STEP stages
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const r = { stages: [] };
 location.hash = '#/body'; await w(600);
-const ruler = q('#ruler');
-for (const h of [1, 6, 10, 14, 20, 26]) { ruler.scrollLeft = h * 46; await w(250); r.stages.push(`${q('#hour').textContent} ${q('#stage-title h2').textContent}`); }
-r.sceneSvg = !!q('#scene svg'); r.rulerScrollable = ruler.scrollWidth > ruler.clientWidth * 3;
-ruler.scrollLeft = 14 * 46; await w(600);
+r.oldBodyLinkGoesTo = location.hash; r.tabs = document.querySelectorAll('#tabbar a').length;
+r.rowIcons = document.querySelectorAll('#main .stage-row .mark').length;
+q('#main .stage-row .mark').click(); await w(400);
+for (let i = 0; i < 6; i++) {
+  r.stages.push(`${q('.stage-title h3').textContent} (${q('.stage-title .meta span').textContent})`);
+  const n = document.querySelectorAll('.sheet .btn[data-stage]')[1]; if (n.disabled) break; n.click(); await w(250);
+}
+r.sceneSvg = !!q('.sheet .scene svg');
+r.notice = q('.sheet .notice').textContent.trim();
+document.querySelectorAll('.sheet .stage-row .mark')[3].click(); await w(700);
 return r;
 
 //#STEP breathe-home
@@ -151,6 +170,7 @@ return { stats: [...document.querySelectorAll('.stat')].map((e) => e.innerText.r
 
 //#STEP settings
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+document.querySelector('.scrim [data-close]')?.click(); await w(300);
 location.hash = '#/today'; await w(500);
 q('[data-act=settings]').click(); await w(500);
 return { groups: [...document.querySelectorAll('.sheet .group > .h3')].map((e) => e.textContent), notif: q('[data-s=notif]').textContent.trim(), timeInput: (() => { const i = document.createElement('input'); i.type = 'time'; return i.type; })() };
@@ -160,3 +180,22 @@ const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTi
 q('.scrim [data-close]').click(); await w(500);
 window.scrollTo(0, 0);
 return { hero: q('.today-hero').innerText.replace(/\n/g, ' | '), progress: [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' ')), errors: window.__errs };
+
+//#STEP portuguese
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = {};
+q('.head .lang-btn').click(); await w(400);
+r.htmlLang = document.documentElement.lang; r.stored = JSON.parse(localStorage.getItem('vital:v1')).settings.lang;
+r.tabs = [...document.querySelectorAll('#tabbar a')].map((a) => a.textContent.trim());
+r.greeting = q('.head h1').textContent; r.date = q('.head .sub').textContent;
+q('[data-act=settings]').click(); await w(400);
+r.settings = [...document.querySelectorAll('.sheet .group > .h3')].map((e) => e.textContent);
+r.reminders = [...document.querySelectorAll('.sheet [data-s=rem-edit] .t')].map((e) => e.textContent);
+q('.scrim [data-close]').click(); await w(300);
+location.hash = '#/fast'; await w(500);
+q('[data-act=fast-start]').click(); await w(1200);
+r.fasting = q('.dial .state').textContent.trim(); r.stage = q('.stage-link .t').textContent;
+q('#dial .mark.next').click(); await w(500);
+r.sheet = q('.sheet h2').textContent; r.sheetStage = q('.stage-title h3').textContent; r.notice = q('.sheet .notice').textContent.trim();
+r.errors = window.__errs;
+return r;

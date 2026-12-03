@@ -2,14 +2,14 @@ import * as store from './store.js';
 import { $, act, icon, closeAllSheets } from './ui/kit.js';
 import today from './ui/today.js';
 import fast from './ui/fast.js';
-import body from './ui/body.js';
 import breathe from './ui/breathe.js';
 import { openSettings } from './ui/settings.js';
 import { showOnboarding } from './ui/onboarding.js';
 import { runReminders } from './ui/remind.js';
+import { L, getLang } from './lib/i18n.js';
 
-const views = { today, fast, body, breathe };
-const TABS = [['today', 'Today'], ['fast', 'Fast'], ['body', 'Body'], ['breathe', 'Breathe']];
+const views = { today, fast, breathe };
+const tabs = () => [['today', L('Today', 'Hoje')], ['fast', L('Fast', 'Jejum')], ['breathe', L('Breathe', 'Respirar')]];
 let current = null;
 
 function route() {
@@ -23,19 +23,24 @@ function render(enter = false) {
   if (current && current !== views[tab]) current.leave?.();
   const changed = current !== views[tab];
   current = views[tab];
+  document.documentElement.lang = getLang() === 'pt' ? 'pt-BR' : 'en';
   document.body.dataset.tab = tab;
-  if (tab !== 'body') document.body.style.removeProperty('--stage');
   main.className = 'page';
   current.render(main, sub, { enter: enter || changed });
   if (enter) { void main.offsetWidth; main.classList.add('enter'); window.scrollTo(0, 0); }
-  $('#tabbar').innerHTML = TABS.map(([id, label]) =>
+  $('#tabbar').innerHTML = tabs().map(([id, label]) =>
     `<a href="#/${id}" ${id === tab ? 'aria-current="page"' : ''}>${icon(id, 22)}<span>${label}</span></a>`).join('');
 }
 
 act('settings', () => openSettings());
 
 store.load();
-window.addEventListener('hashchange', () => { closeAllSheets(); render(true); });
+// The stages of a fast used to have their own tab; they now live on the fasting ring.
+if (/^#\/?body/.test(location.hash)) history.replaceState(null, '', '#/fast');
+window.addEventListener('hashchange', () => {
+  if (/^#\/?body/.test(location.hash)) { location.replace('#/fast'); return; }
+  closeAllSheets(); render(true);
+});
 store.subscribe(() => render(false));
 render(true);
 if (!store.get().onboarded) showOnboarding();

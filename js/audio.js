@@ -1,6 +1,8 @@
 // Every sound here is synthesised in the browser with the Web Audio API.
 // No recordings or third-party audio files are used.
 
+import { L, getLang } from './lib/i18n.js';
+
 let ctx = null, guideBus = null, ambientBus = null, noiseBuf = null;
 let ambient = null;
 
@@ -100,11 +102,11 @@ export function chord() {
 }
 
 export const AMBIENTS = [
-  { id: 'off', name: 'Silence', short: 'Silence' },
-  { id: 'drone', name: 'Low drone', short: 'Drone' },
-  { id: 'tide', name: 'Slow tide', short: 'Tide' },
-  { id: 'bowls', name: 'Distant bowls', short: 'Bowls' },
-];
+  ['off', 'Silence', 'Silêncio', 'Silence', 'Silêncio'],
+  ['drone', 'Low drone', 'Drone grave', 'Drone', 'Drone'],
+  ['tide', 'Slow tide', 'Maré lenta', 'Tide', 'Maré'],
+  ['bowls', 'Distant bowls', 'Taças distantes', 'Bowls', 'Taças'],
+].map(([id, en, pt, shortEn, shortPt]) => ({ id, get name() { return L(en, pt); }, get short() { return L(shortEn, shortPt); } }));
 
 export function startAmbient(kind) {
   stopAmbient(0.3);
@@ -189,18 +191,24 @@ export const ambientPlaying = () => !!ambient;
 
 export const voiceSupported = () => 'speechSynthesis' in window;
 
+// Voices are offered, and prompts spoken, in the app's language.
+const langRe = () => (getLang() === 'pt' ? /^pt/i : /^en/i);
+
 export function voices() {
   if (!voiceSupported()) return [];
-  return speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+  return speechSynthesis.getVoices().filter((v) => langRe().test(v.lang));
 }
 
 export function speak(text, voiceURI = '') {
   if (!voiceSupported()) return;
   try {
     const u = new SpeechSynthesisUtterance(text);
-    const v = speechSynthesis.getVoices().find((x) => x.voiceURI === voiceURI);
+    const all = speechSynthesis.getVoices();
+    const home = getLang() === 'pt' ? /^pt[-_]BR/i : /^en[-_]US/i;
+    const v = all.find((x) => x.voiceURI === voiceURI && langRe().test(x.lang))
+      || all.find((x) => home.test(x.lang)) || all.find((x) => langRe().test(x.lang));
     if (v) u.voice = v;
-    u.lang = v ? v.lang : 'en-US';
+    u.lang = v ? v.lang : getLang() === 'pt' ? 'pt-BR' : 'en-US';
     u.rate = 0.9;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);

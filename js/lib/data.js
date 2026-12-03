@@ -1,6 +1,7 @@
 import { DEFAULT_REMINDERS, validTime } from './reminders.js';
 import { clampFastHours } from './fasting.js';
 import { LIMITS, clamp } from './breath.js';
+import { L } from './i18n.js';
 
 export const DATA_VERSION = 1;
 
@@ -9,6 +10,7 @@ export function defaults(now = Date.now()) {
     app: 'vital', version: DATA_VERSION, createdAt: now, onboarded: false,
     settings: {
       plan: { id: '16:8', fastH: 16 },
+      lang: null, // 'en' | 'pt'; null follows the device until the user chooses
       units: 'kg', weekStart: 1,
       waterGoalMl: 2000, glassMl: 250,
       breath: {
@@ -41,6 +43,7 @@ export function normalize(raw, now = Date.now()) {
   out.installTipDismissed = raw.installTipDismissed === true;
 
   if (obj(s.plan) && num(s.plan.fastH)) out.settings.plan = { id: String(s.plan.id || 'custom'), fastH: clampFastHours(s.plan.fastH) };
+  if (s.lang === 'en' || s.lang === 'pt') out.settings.lang = s.lang;
   if (s.units === 'lb') out.settings.units = 'lb';
   if (s.weekStart === 0) out.settings.weekStart = 0;
   if (num(s.waterGoalMl)) out.settings.waterGoalMl = Math.min(6000, Math.max(500, Math.round(s.waterGoalMl)));
@@ -95,8 +98,8 @@ export function normalize(raw, now = Date.now()) {
 // Parse an exported file. Throws an Error with a user-facing message.
 export function parseImport(text, now = Date.now()) {
   let raw;
-  try { raw = JSON.parse(text); } catch { throw new Error('This file is not valid JSON.'); }
-  if (!obj(raw) || raw.app !== 'vital') throw new Error('This file was not exported from Vital.');
-  if (!num(raw.version) || raw.version > DATA_VERSION) throw new Error('This file comes from a newer version of Vital.');
+  try { raw = JSON.parse(text); } catch { throw new Error(L('This file is not valid JSON.', 'Este arquivo não é um JSON válido.')); }
+  if (!obj(raw) || raw.app !== 'vital') throw new Error(L('This file was not exported from Vital.', 'Este arquivo não foi exportado pelo Vital.'));
+  if (!num(raw.version) || raw.version > DATA_VERSION) throw new Error(L('This file comes from a newer version of Vital.', 'Este arquivo é de uma versão mais nova do Vital.'));
   return normalize(raw, now);
 }

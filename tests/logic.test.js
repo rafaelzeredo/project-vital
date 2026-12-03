@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOUR, MIN, dayKey, addDays, startOfDay, startOfWeek, monthGrid, toLocalInput, fromLocalInput, fmtHMS, fmtMS, fmtDur, fmtClock, fmtClockDay } from '../js/lib/time.js';
+import { HOUR, MIN, dayKey, addDays, startOfDay, startOfWeek, monthGrid, toLocalInput, fromLocalInput, fmtHMS, fmtMS, fmtDur, fmtClock, fmtClockDay, fmtHours, fmtWhen } from '../js/lib/time.js';
 import * as F from '../js/lib/fasting.js';
-import { STAGES, stageAt, TRENDS, TIMELINE_HOURS } from '../js/lib/stages.js';
+import { STAGES, stageAt, stageIndexAt, ringMarkers, TIMELINE_HOURS } from '../js/lib/stages.js';
 import { breathAt, breathStats, milestones, cycleSeconds, estimateMs, INHALE_SHARE } from '../js/lib/breath.js';
-import { dueReminders, buildICS } from '../js/lib/reminders.js';
+import { dueReminders, buildICS, reminderTitle, DEFAULT_REMINDERS } from '../js/lib/reminders.js';
+import { L, N, dec, setLang, getLang, detectLang } from '../js/lib/i18n.js';
+import { readdirSync, readFileSync } from 'node:fs';
 import { defaults, normalize, parseImport } from '../js/lib/data.js';
 
 const at = (y, m, d, h = 0, mi = 0) => new Date(y, m - 1, d, h, mi).getTime();
@@ -189,8 +191,82 @@ test('fasting stages cover the whole timeline without gaps', () => {
   assert.equal(stageAt(23.9).id, 'ketones');
   assert.equal(stageAt(40).id, 'cellular');
   assert.equal(stageAt(-2).id, 'fed');
-  for (const s of STAGES) assert.ok(s.lead && s.points.length >= 3 && s.varies && s.range);
-  for (const t of TRENDS) for (let h = 0; h <= TIMELINE_HOURS; h += 0.5) { const v = t.at(h); assert.ok(v >= 0 && v <= 1, `${t.id} at ${h} = ${v}`); }
+  assert.equal(stageIndexAt(13), 3);
+  for (const s of STAGES) assert.ok(s.name && s.lead && s.points.length >= 3 && s.range && s.color);
+});
+
+test('stage icons sit on the ring at their starting hour', () => {
+  // 16-hour fast: 0 h is under the top of the ring, 4 h a quarter turn, 8 h half way, 12 h three quarters.
+  assert.deepEqual(ringMarkers(16).map((m) => [m.stage.id, m.angle]), [['fed', 0], ['settling', 90], ['stored', 180], ['fat', 270]]);
+  // Stages that begin at or after the goal are not on the ring.
+  assert.deepEqual(ringMarkers(12).map((m) => m.stage.id), ['fed', 'settling', 'stored']);
+  assert.deepEqual(ringMarkers(24).map((m) => m.stage.id), ['fed', 'settling', 'stored', 'fat', 'ketones']);
+  // An icon that would land on top of the first one is left out.
+  assert.deepEqual(ringMarkers(16.5).map((m) => m.stage.id), ['fed', 'settling', 'stored', 'fat']);
+  for (const h of [1, 4, 8.5, 12, 13, 14, 16, 18, 20, 23, 24]) {
+    const marks = ringMarkers(h);
+    assert.equal(marks[0].stage.id, 'fed');
+    for (const m of marks) assert.ok(m.angle >= 0 && m.angle <= 334, `${h} h: ${m.stage.id} at ${m.angle}`);
+    for (let i = 1; i < marks.length; i++) assert.ok(marks[i].angle - marks[i - 1].angle >= 26, `${h} h: icons overlap`);
+  }
+  assert.deepEqual(ringMarkers(0), []);
+});
+
+test('language: every text follows the chosen language', () => {
+  try {
+    assert.equal(getLang(), 'en');
+    assert.equal(L('Fast', 'Jejum'), 'Fast');
+    assert.equal(N(1, 'fast', 'fasts', 'jejum', 'jejuns'), 'fast');
+    assert.equal(N(2, 'fast', 'fasts', 'jejum', 'jejuns'), 'fasts');
+    assert.equal(dec('15.5'), '15.5');
+    const en = { stage: STAGES[3].name, lead: STAGES[3].lead, point: STAGES[3].points[0], range: STAGES[3].range, note: F.PRESETS[0].note, rem: reminderTitle(DEFAULT_REMINDERS[0]), when: fmtWhen(Date.now()), hours: fmtHours(15.5) };
+    setLang('pt');
+    assert.equal(getLang(), 'pt');
+    assert.equal(L('Fast', 'Jejum'), 'Jejum');
+    assert.equal(N(1, 'fast', 'fasts', 'jejum', 'jejuns'), 'jejum');
+    assert.equal(N(0, 'fast', 'fasts', 'jejum', 'jejuns'), 'jejuns');
+    assert.equal(dec('15.5'), '15,5');
+    const pt = { stage: STAGES[3].name, lead: STAGES[3].lead, point: STAGES[3].points[0], range: STAGES[3].range, note: F.PRESETS[0].note, rem: reminderTitle(DEFAULT_REMINDERS[0]), when: fmtWhen(Date.now()), hours: fmtHours(15.5) };
+    for (const k of Object.keys(en)) assert.notEqual(pt[k], en[k], `${k} did not change language`);
+    assert.equal(pt.rem, 'Comece seu jejum');
+    assert.match(pt.when, /^Hoje/);
+    assert.match(pt.hours, /15,5/);
+    assert.equal(reminderTitle({ id: 'fast-start', title: 'My own words' }), 'My own words', 'a renamed reminder is left alone');
+    assert.equal(reminderTitle({ id: 'custom-1', title: 'Start your fast' }), 'Start your fast');
+    for (const s of STAGES) assert.ok(s.name && s.lead && s.range && s.points.every(Boolean));
+    const ptError = F.validateTimes(5, 3, 10);
+    setLang('en');
+    assert.ok(ptError && F.validateTimes(5, 3, 10) && ptError !== F.validateTimes(5, 3, 10), 'validation messages are translated');
+    setLang('xx');
+    assert.equal(getLang(), 'en', 'unknown languages fall back to English');
+  } finally { setLang('en'); }
+  assert.equal(detectLang('pt-BR'), 'pt');
+  assert.equal(detectLang('pt'), 'pt');
+  assert.equal(detectLang('en-GB'), 'en');
+  assert.equal(detectLang('es-ES'), 'en');
+});
+
+test('language: the choice is stored and survives a backup', () => {
+  const d = defaults();
+  assert.equal(d.settings.lang, null, 'follows the device until chosen');
+  assert.equal(normalize({ settings: { lang: 'pt' } }).settings.lang, 'pt');
+  assert.equal(normalize({ settings: { lang: 'en' } }).settings.lang, 'en');
+  assert.equal(normalize({ settings: { lang: 'klingon' } }).settings.lang, null);
+  const back = parseImport(JSON.stringify({ ...d, settings: { ...d.settings, lang: 'pt' } }));
+  assert.equal(back.settings.lang, 'pt');
+});
+
+test('language: no screen text is left in one language only', () => {
+  // Every call to L() must carry both languages, and no file may format dates
+  // with the browser default locale instead of the app language.
+  const files = ['js', 'js/lib', 'js/ui'].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`));
+  assert.ok(files.length >= 18);
+  for (const f of files) {
+    const src = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.ok(!/toLocale(Date|Time)?String\(\[\]|toLocale(Date|Time)?String\(\)|toLocale(Date|Time)?String\(undefined/.test(src), `${f} formats with the default locale`);
+    if (f === 'js/lib/i18n.js') continue;
+    for (const m of src.matchAll(/\bL\(\s*(['`])((?:\\.|(?!\1)[^\\])*)\1\s*\)/g)) assert.fail(`${f}: L(${m[2].slice(0, 40)}) has no Portuguese`);
+  }
 });
 
 test('rhythmic breathing position', () => {

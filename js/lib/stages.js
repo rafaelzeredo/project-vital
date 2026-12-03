@@ -1,89 +1,92 @@
-// Educational fasting timeline. Hours are approximate teaching ranges, not
-// thresholds: the app never measures insulin, ketones, autophagy or any other
-// physiological value.
+// The stages of a fast, shown on the fasting ring. Hours are approximate
+// ranges for teaching; the app does not measure anything in the body.
+import { L } from './i18n.js';
 
-export const TIMELINE_HOURS = 28; // the ruler shows 0–28 h; plans stop at 24 h
+export const TIMELINE_HOURS = 28; // the last stage is drawn as 24–28 h; plans stop at 24 h
 
-export const EVIDENCE = {
-  established: { label: 'Well established', note: 'The direction of this change is well described in human physiology. The timing still varies.' },
-  variable: { label: 'Varies widely', note: 'This happens, but when and how strongly differs a lot between people and days.' },
-  emerging: { label: 'Early research', note: 'Most evidence comes from animal and cell studies. Timing in people is not established.' },
-};
-
-export const STAGES = [
+// Text is [English, Portuguese].
+const DEFS = [
   {
-    id: 'fed', from: 0, to: 4, color: '#F2C879', evidence: 'established',
-    name: 'Digesting and absorbing',
-    range: 'Roughly 0–4 hours',
-    lead: 'Your last meal is still being digested. Glucose from food is the main fuel, and insulin is raised to help store what is not needed right away.',
+    id: 'fed', from: 0, to: 4, color: '#F2C879',
+    name: ['Digesting and absorbing', 'Digestão e absorção'],
+    range: ['Roughly 0–4 hours', 'Cerca de 0–4 horas'],
+    lead: ['Your last meal is still being digested. Glucose from food is the main fuel, and insulin is raised to help store what is not needed right away.',
+      'Sua última refeição ainda está sendo digerida. A glicose dos alimentos é o principal combustível, e a insulina sobe para ajudar a guardar o que não é necessário agora.'],
     points: [
-      'Blood glucose rises after eating and insulin rises with it.',
-      'Some glucose is stored as glycogen in the liver and muscles.',
-      'How long this lasts depends on the size and make-up of the meal.',
+      ['Blood glucose rises after eating and insulin rises with it.', 'A glicose no sangue sobe depois de comer, e a insulina sobe junto.'],
+      ['Some glucose is stored as glycogen in the liver and muscles.', 'Parte da glicose é guardada como glicogênio no fígado e nos músculos.'],
+      ['A larger or fattier meal keeps this stage going for longer.', 'Uma refeição maior ou mais gordurosa prolonga esta fase.'],
     ],
-    varies: 'A large or high-fat meal can keep you in this phase well beyond four hours.',
   },
   {
-    id: 'settling', from: 4, to: 8, color: '#F2A65A', evidence: 'established',
-    name: 'Insulin settling',
-    range: 'Roughly 4–8 hours',
-    lead: 'Absorption winds down. Blood glucose and insulin drift back toward their baseline, and glucagon begins to rise.',
+    id: 'settling', from: 4, to: 8, color: '#F2A65A',
+    name: ['Insulin settling', 'Insulina baixando'],
+    range: ['Roughly 4–8 hours', 'Cerca de 4–8 horas'],
+    lead: ['Absorption winds down. Blood glucose and insulin drift back toward their baseline, and glucagon begins to rise.',
+      'A absorção vai terminando. A glicose e a insulina voltam aos níveis de base, e o glucagon começa a subir.'],
     points: [
-      'Insulin typically declines toward fasting levels.',
-      'The liver starts releasing stored glucose to keep blood sugar steady.',
-      'Mild hunger is common here and often passes in waves.',
+      ['Insulin declines toward fasting levels.', 'A insulina cai para níveis de jejum.'],
+      ['The liver starts releasing stored glucose to keep blood sugar steady.', 'O fígado começa a liberar glicose armazenada para manter o açúcar no sangue estável.'],
+      ['Mild hunger is common here and often passes in waves.', 'Uma fome leve é comum aqui e costuma vir em ondas.'],
     ],
-    varies: 'Insulin sensitivity, sleep, stress and the previous meal all shift this timing.',
   },
   {
-    id: 'stored', from: 8, to: 12, color: '#EE7F6B', evidence: 'established',
-    name: 'Drawing on stored energy',
-    range: 'Roughly 8–12 hours',
-    lead: 'With no incoming food, the body leans more on its reserves. Liver glycogen supplies much of the glucose the brain and blood cells use.',
+    id: 'stored', from: 8, to: 12, color: '#EE7F6B',
+    name: ['Drawing on stored energy', 'Usando a energia armazenada'],
+    range: ['Roughly 8–12 hours', 'Cerca de 8–12 horas'],
+    lead: ['With no incoming food, the body leans more on its reserves. Liver glycogen supplies much of the glucose the brain and blood cells use.',
+      'Sem comida chegando, o corpo recorre mais às reservas. O glicogênio do fígado fornece boa parte da glicose usada pelo cérebro e pelas células do sangue.'],
     points: [
-      'Liver glycogen is gradually used to maintain blood glucose.',
-      'The liver also begins making new glucose (gluconeogenesis).',
-      'Fat release from fat tissue starts to increase.',
+      ['Liver glycogen is gradually used to maintain blood glucose.', 'O glicogênio do fígado é usado aos poucos para manter a glicose no sangue.'],
+      ['The liver also begins making new glucose (gluconeogenesis).', 'O fígado também começa a produzir glicose nova (gliconeogênese).'],
+      ['Fat release from fat tissue starts to increase.', 'A liberação de gordura do tecido adiposo começa a aumentar.'],
     ],
-    varies: 'Glycogen stores differ with body size, recent carbohydrate intake and activity.',
   },
   {
-    id: 'fat', from: 12, to: 16, color: '#E0648F', evidence: 'variable',
-    name: 'Fat use increasing',
-    range: 'Roughly 12–16 hours',
-    lead: 'As glycogen runs lower, a growing share of energy tends to come from fatty acids released from fat tissue.',
+    id: 'fat', from: 12, to: 16, color: '#E0648F',
+    name: ['Fat use increasing', 'Queima de gordura aumentando'],
+    range: ['Roughly 12–16 hours', 'Cerca de 12–16 horas'],
+    lead: ['As glycogen runs lower, a growing share of energy comes from fatty acids released from fat tissue.',
+      'Com o glicogênio mais baixo, uma parte cada vez maior da energia vem dos ácidos graxos liberados pelo tecido adiposo.'],
     points: [
-      'Fatty acids in the blood generally rise as the fast continues.',
-      'Muscles and other tissues burn more fat and spare glucose.',
-      'This is a gradual shift in the fuel mix, not a switch being flipped.',
+      ['Fatty acids in the blood rise as the fast continues.', 'Os ácidos graxos no sangue aumentam conforme o jejum continua.'],
+      ['Muscles and other tissues burn more fat and spare glucose.', 'Os músculos e outros tecidos queimam mais gordura e poupam glicose.'],
+      ['Exercise brings this stage forward.', 'O exercício antecipa esta fase.'],
     ],
-    varies: 'Exercise brings this forward; a carbohydrate-heavy meal before the fast can delay it.',
   },
   {
-    id: 'ketones', from: 16, to: 24, color: '#A77BF3', evidence: 'variable',
-    name: 'Ketone production rising',
-    range: 'Roughly 16–24 hours',
-    lead: 'The liver converts some fatty acids into ketones, which the brain and muscles can use as fuel. Blood ketones usually begin to climb.',
+    id: 'ketones', from: 16, to: 24, color: '#A77BF3',
+    name: ['Ketone production rising', 'Produção de cetonas subindo'],
+    range: ['Roughly 16–24 hours', 'Cerca de 16–24 horas'],
+    lead: ['The liver converts some fatty acids into ketones, which the brain and muscles can use as fuel. Blood ketones begin to climb.',
+      'O fígado transforma parte dos ácidos graxos em cetonas, que o cérebro e os músculos usam como combustível. As cetonas no sangue começam a subir.'],
     points: [
-      'Ketone levels tend to rise slowly from low overnight values.',
-      'Sustained nutritional ketosis often takes longer than a day of fasting.',
-      'Many people on daily fasting schedules never reach it, and that is fine.',
+      ['Ketone levels rise slowly from low overnight values.', 'O nível de cetonas sobe devagar a partir dos valores baixos da noite.'],
+      ['The brain starts using ketones alongside glucose.', 'O cérebro passa a usar cetonas junto com a glicose.'],
+      ['Deeper ketosis usually takes longer than one day.', 'Uma cetose mais profunda costuma levar mais de um dia.'],
     ],
-    varies: 'People on low-carbohydrate diets may produce ketones sooner; others much later.',
   },
   {
-    id: 'cellular', from: 24, to: TIMELINE_HOURS, color: '#6FD3C7', evidence: 'emerging',
-    name: 'Cellular housekeeping',
-    range: 'Around 24 hours and beyond',
-    lead: 'Autophagy is the process cells use to break down and recycle worn components. It runs all the time and is thought to increase during longer periods without food.',
+    id: 'cellular', from: 24, to: TIMELINE_HOURS, color: '#6FD3C7',
+    name: ['Cellular housekeeping', 'Faxina celular'],
+    range: ['Around 24 hours and beyond', 'Por volta de 24 horas em diante'],
+    lead: ['Autophagy is how cells break down and recycle worn-out parts. It runs all the time and is thought to step up during longer periods without food.',
+      'A autofagia é o processo em que as células desmontam e reciclam partes desgastadas. Ela acontece o tempo todo e parece aumentar em períodos mais longos sem comida.'],
     points: [
-      'Most of what is known comes from animal and cell studies.',
-      'There is no agreed hour at which autophagy “starts” in people, and no practical way to measure it at home.',
-      'Vital’s schedules stop at 24 hours. Longer fasts call for medical supervision.',
+      ['Old or damaged cell components are broken down and reused.', 'Componentes velhos ou danificados das células são desmontados e reaproveitados.'],
+      ['Most research so far is in animals and cells; the timing in people is still being studied.', 'A maior parte das pesquisas é em animais e células; o tempo exato em pessoas ainda está sendo estudado.'],
+      ['Ketones keep supplying a growing share of energy.', 'As cetonas continuam fornecendo uma parte crescente da energia.'],
     ],
-    varies: 'Tissue type, age, exercise and nutrition all appear to matter. Treat any specific hour you see quoted as a guess.',
   },
 ];
+
+export const STAGES = DEFS.map((d) => ({
+  id: d.id, from: d.from, to: d.to, color: d.color,
+  get name() { return L(...d.name); },
+  get range() { return L(...d.range); },
+  get lead() { return L(...d.lead); },
+  get points() { return d.points.map((p) => L(...p)); },
+}));
 
 export function stageAt(hours) {
   const h = Math.max(0, hours);
@@ -94,16 +97,14 @@ export function stageIndexAt(hours) {
   return STAGES.indexOf(stageAt(hours));
 }
 
-// Illustrative relative trends (0–1), used only to draw the teaching chart.
-// They are smooth sketches of direction, not data and not predictions.
-const smooth = (x, a, b) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
-export const TRENDS = [
-  { id: 'insulin', name: 'Insulin', color: '#F2C879', at: (h) => 0.16 + 0.78 * (smooth(h, 0, 1.2) * (1 - smooth(h, 1.5, 8))) + 0.04 * (1 - smooth(h, 8, 20)) },
-  { id: 'glycogen', name: 'Liver glycogen', color: '#EE7F6B', at: (h) => 0.92 - 0.8 * smooth(h, 3, 24) },
-  { id: 'fat', name: 'Fat use', color: '#E0648F', at: (h) => 0.14 + 0.72 * smooth(h, 5, 22) },
-  { id: 'ketones', name: 'Ketones', color: '#A77BF3', at: (h) => 0.05 + 0.75 * smooth(h, 11, 28) },
-];
+// Where each stage's icon sits on a ring that represents `targetH` hours:
+// at the angle of the hour the stage begins (0° is the top, clockwise).
+// Stages that begin at or after the goal, or so close to it that the icon
+// would collide with the first one at the top, are left off the ring.
+const MIN_GAP_DEG = 26;
+export function ringMarkers(targetH) {
+  if (!(targetH > 0)) return [];
+  return STAGES
+    .map((stage, index) => ({ index, stage, angle: (stage.from / targetH) * 360 }))
+    .filter((m) => m.angle <= 360 - MIN_GAP_DEG);
+}
