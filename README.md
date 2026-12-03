@@ -4,6 +4,8 @@ A private, local-first wellness app for iPhone: an intermittent fasting timer, a
 educational "body timeline" of what tends to happen as a fast goes on, and guided
 breathwork with breath holds and optional meditation.
 
+**Live: https://rafaelzeredo.github.io/project-vital/**
+
 It is a static Progressive Web App. No account, no server, no analytics, no ads,
 no paid tier. Everything you record stays in the browser on your device.
 
@@ -53,7 +55,7 @@ relative paths, so it can be hosted under a sub-path.
 
 ## Install on an iPhone
 
-1. Open the hosted address in **Safari**.
+1. Open https://rafaelzeredo.github.io/project-vital/ in **Safari** (not another browser).
 2. Tap the **Share** button.
 3. Choose **Add to Home Screen**, then **Add**.
 4. Open Vital from the new icon. It runs full screen and works offline.
@@ -95,7 +97,13 @@ Times are stored as UTC epoch milliseconds and shown in the device's current
 timezone. A fast belongs to the local day on which it ended. Day arithmetic uses
 calendar days, so daylight-saving changes do not shift records.
 
-When files change, raise the cache name in `sw.js` and keep its file list complete.
+When files change, raise the cache name in `sw.js` and keep its file list complete
+(a test fails if the list and the files disagree).
+
+## Deployment
+
+GitHub Pages serves the `main` branch from the repository root, so a push to `main`
+is a deploy. `.nojekyll` turns off Jekyll processing.
 
 ## Known limitations
 

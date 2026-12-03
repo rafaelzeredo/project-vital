@@ -134,6 +134,16 @@ A first run with the window placed off-screen produced blank screenshots and a l
 hold display. That was the test window, not the app: WebKit suspends animation for
 hidden views. With a visible window both were correct.
 
+### The live site, https://rafaelzeredo.github.io/project-vital/
+
+- All 26 app files served over HTTPS are byte-identical to the repository (SHA-256 compared);
+  plain HTTP redirects to HTTPS.
+- Chromium at phone size: secure context, service worker active with the right scope,
+  26 files in the offline cache, manifest and icons load, onboarding completes, a fast
+  survives a reload with the clock equal to real elapsed time (33303 s = 33303 s), all
+  four tabs render, no console errors.
+- The 14-step WebKit run was repeated against the live address: all passed, no script errors.
+
 ### Not tested
 
 - **A physical iPhone.** Everything above ran on a Mac. macOS WebKit shares Safari's
