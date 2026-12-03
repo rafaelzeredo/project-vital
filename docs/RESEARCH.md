@@ -210,6 +210,11 @@ Changes asked for by the owner after trying 1.0.0 on the live site.
   lands on Fast; all six stages are reached with Next; the last step switches to
   Portuguese and reads the tabs, date, settings groups, reminder names and stage sheet.
 
+- The live site after the 1.1.0 deploy: all 27 app files served over HTTPS are
+  byte-identical to the repository (SHA-256 compared), the removed `js/ui/body.js`
+  returns 404, the service worker reports cache `vital-v1.1.0`, and the 15-step WebKit
+  run against the live address passed with no script errors.
+
 ### Not tested in 1.1.0
 
 - A physical iPhone, as before.
