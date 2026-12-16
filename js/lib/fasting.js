@@ -1,7 +1,7 @@
 import { HOUR, MIN, dayKey, startOfDay, addDays, addMonths, startOfWeek, startOfMonth } from './time.js';
 import { L, locale } from './i18n.js';
 
-export const MAX_FAST_H = 24;
+export const MAX_FAST_H = 168; // seven days
 
 const PRESET_DEFS = [
   ['12:12', 12, '12:12', 'A gentle overnight rhythm. A good place to begin.', 'Um ritmo noturno suave. Um bom começo.'],
@@ -13,9 +13,19 @@ const PRESET_DEFS = [
 ];
 export const PRESETS = PRESET_DEFS.map(([id, fastH, name, en, pt]) => ({ id, fastH, name, get note() { return L(en, pt); } }));
 
+// Fasts longer than a day. Offered in the plan sheet only, never in onboarding.
+const LONG_DEFS = [
+  ['36h', 36, '36 h', 'A day and a half: dinner to breakfast two mornings later.', 'Um dia e meio: do jantar ao café da manhã de dois dias depois.'],
+  ['48h', 48, '48 h', 'Two full days.', 'Dois dias inteiros.'],
+  ['72h', 72, '72 h', 'Three full days.', 'Três dias inteiros.'],
+];
+export const LONG_PRESETS = LONG_DEFS.map(([id, fastH, name, en, pt]) => ({ id, fastH, name, get note() { return L(en, pt); } }));
+export const findPreset = (id) => PRESETS.find((x) => x.id === id) || LONG_PRESETS.find((x) => x.id === id);
+
 export function planLabel(plan) {
-  const p = PRESETS.find((x) => x.id === plan.id);
+  const p = findPreset(plan.id);
   if (p) return p.name;
+  if (plan.fastH > 24) return `${Number.isInteger(plan.fastH) ? plan.fastH : plan.fastH.toFixed(1)} h`;
   const eat = 24 - plan.fastH;
   const f = (n) => (Number.isInteger(n) ? n : n.toFixed(1));
   return `${f(plan.fastH)}:${f(eat)}`;
@@ -69,12 +79,14 @@ export function finishFast(active, now) {
 export const recordDuration = (r) => Math.max(0, r.end - r.start - (r.pausedMs || 0));
 export const goalMet = (r) => recordDuration(r) >= r.targetH * HOUR;
 
+const MAX_RECORD_H = MAX_FAST_H + 24; // a fast may run a day past the longest goal
+
 // Returns an error message, or null when the times are acceptable.
 export function validateTimes(start, end, now, others = [], selfId = null) {
   if (!Number.isFinite(start) || !Number.isFinite(end)) return L('Enter both a start and an end time.', 'Informe o início e o fim.');
   if (end <= start) return L('The end time must be after the start time.', 'O fim precisa ser depois do início.');
   if (end > now + MIN) return L('A fast cannot end in the future.', 'Um jejum não pode terminar no futuro.');
-  if (end - start > 48 * HOUR) return L('That is longer than 48 hours. Check the dates.', 'Isso passa de 48 horas. Confira as datas.');
+  if (end - start > MAX_RECORD_H * HOUR) return L('That is longer than 8 days. Check the dates.', 'Isso passa de 8 dias. Confira as datas.');
   const clash = others.find((r) => r.id !== selfId && start < r.end && end > r.start);
   if (clash) return L('These times overlap another recorded fast.', 'Esses horários se sobrepõem a outro jejum registrado.');
   return null;
@@ -83,7 +95,7 @@ export function validateTimes(start, end, now, others = [], selfId = null) {
 export function validateStart(start, now, others = []) {
   if (!Number.isFinite(start)) return L('Enter a start time.', 'Informe o início.');
   if (start > now + MIN) return L('The start time cannot be in the future.', 'O início não pode ser no futuro.');
-  if (now - start > 48 * HOUR) return L('That is more than 48 hours ago. Check the date.', 'Isso foi há mais de 48 horas. Confira a data.');
+  if (now - start > MAX_RECORD_H * HOUR) return L('That is more than 8 days ago. Check the date.', 'Isso foi há mais de 8 dias. Confira a data.');
   if (others.some((r) => start < r.end)) return L('That start time overlaps a recorded fast.', 'Esse início se sobrepõe a um jejum registrado.');
   return null;
 }

@@ -223,3 +223,63 @@ Changes asked for by the owner after trying 1.0.0 on the live site.
 - Reminder and goal notifications in Portuguese were not triggered; only their code was read.
 - The goal-reached state and the offline reload were not repeated by hand for 1.1.0.
 
+## 6. Version 1.2.0 (16 December 2026)
+
+The owner asked for more stage icons, each with its explanation, and for fasts that last
+several days ("3 days or more"), with the later stages shown too. He supplied one
+screenshot of a reference app as an example of the idea (a ring of icons with a text
+panel). Nothing was taken from it: the stages, texts, icons, scenes and layout here were
+written for Vital. The screenshot is not in the repository.
+
+### What changed
+
+- **Ten stages instead of six**, covering 0 hours to 7 days: the five within the first
+  day as before, then making new glucose (24-36 h), cellular housekeeping (36-48 h,
+  marked "timing uncertain"), ketosis established (day 2-3), protein sparing (day 3-5)
+  and prolonged fast (day 5-7). Each has its own icon, animated scene and text in both
+  languages.
+- **Plans up to 7 days.** The plan sheet has a "Longer fasts" group (36, 48, 72 hours)
+  and the custom plan runs from 1 hour to 168 hours, with a slider and one-hour steps.
+  This reverses the 24-hour cap of 1.0, at the owner's request. The onboarding still
+  offers only the daily plans. One line in the plan sheet and one in Health and safety
+  say that fasts over 24 hours carry more risk and need medical guidance.
+- **How the ring is divided.** Up to 24 hours it is still a plain clock. Beyond that,
+  each stage gets an equal arc (the stage the goal cuts short gets a shorter one), and
+  the progress head moves through each arc at that stage's own pace, so it reaches
+  every icon exactly when the stage begins. Otherwise the first five stages of a
+  three-day fast would be crowded into the first third of the ring.
+- Past records and start-time corrections may now span up to 8 days (was 48 hours).
+- The clock shrinks slightly at 100 hours or more so three hour digits fit.
+
+### The new physiology text
+
+Written from general, textbook-level physiology of prolonged fasting (gluconeogenesis
+after glycogen depletion, rising ketones and falling brain glucose use, higher growth
+hormone in multi-day fasts, sodium and water loss with low insulin, reduced protein
+breakdown as ketones rise, falling T3, mineral losses and refeeding risk). As before, no
+literature review was done and no papers are cited, the ranges are worded as
+approximate, and the autophagy stage states that timing in people is not established.
+**This copy should be reviewed by someone with clinical training**, more so now that it
+covers multi-day fasts.
+
+### Tests
+
+- `node --test tests/`: 29 tests, 29 pass. The new one checks, for every plan length
+  from 1 to 168 hours in half-hour steps: the arcs fill the ring, no icon is dropped
+  beyond 24 hours, icons are at least 20 degrees apart, progress never moves backwards,
+  and progress equals each icon's position at the hour its stage begins.
+- Chromium at phone size, by hand, in Portuguese: a 72-hour fast at 50.3 h (eight icons,
+  seven passed, "Ketosis established" current); a 168-hour fast at 130.5 h (ten icons,
+  clock 130:30:02 inside the dial); all ten stage sheets with scene and time in this
+  fast; the plan sheet with the longer plans, the custom slider and steps, and switching
+  plan during a fast; the Today card. No console errors.
+- WebKit: 16 scripted steps, all passed, no script errors. The new step picks the
+  72-hour plan in Portuguese, moves the start back 60 hours and checks the clock
+  (60:00:00), eight icons with seven passed, and ring progress 0.938 as calculated.
+
+### Not tested in 1.2.0
+
+- A physical iPhone, as before.
+- A real multi-day fast: long durations were simulated by moving the start time.
+- History and insights charts with multi-day records were not examined by hand.
+

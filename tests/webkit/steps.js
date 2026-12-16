@@ -104,7 +104,7 @@ location.hash = '#/body'; await w(600);
 r.oldBodyLinkGoesTo = location.hash; r.tabs = document.querySelectorAll('#tabbar a').length;
 r.rowIcons = document.querySelectorAll('#main .stage-row .mark').length;
 q('#main .stage-row .mark').click(); await w(400);
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 12; i++) {
   r.stages.push(`${q('.stage-title h3').textContent} (${q('.stage-title .meta span').textContent})`);
   const n = document.querySelectorAll('.sheet .btn[data-stage]')[1]; if (n.disabled) break; n.click(); await w(250);
 }
@@ -199,3 +199,33 @@ q('#dial .mark.next').click(); await w(500);
 r.sheet = q('.sheet h2').textContent; r.sheetStage = q('.stage-title h3').textContent; r.notice = q('.sheet .notice').textContent.trim();
 r.errors = window.__errs;
 return r;
+
+//#STEP three-day-fast
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = {};
+q('.scrim [data-close]').click(); await w(300);
+q('[data-act=plan-open]').click(); await w(400);
+r.longPlans = [...document.querySelectorAll('.sheet [data-plan]')].map((b) => b.dataset.plan);
+q('.sheet [data-plan="72h"]').click(); await w(300);
+q('.scrim [data-close]').click(); await w(400);
+r.planChip = q('[data-act=plan-open]').textContent.trim();
+// Move the start back 60 hours. Earlier steps recorded fasts in that span, so this
+// writes the state directly and tells the app to re-read it, as another tab would.
+const st = JSON.parse(localStorage.getItem('vital:v1'));
+st.fasts = []; st.activeFast.start = Date.now() - 60 * 3600000;
+localStorage.setItem('vital:v1', JSON.stringify(st));
+window.dispatchEvent(new StorageEvent('storage', { key: 'vital:v1' })); await w(800);
+r.clock = q('#clock').textContent; r.goal = q('#goal').textContent; r.stage = q('.stage-link .t').textContent;
+const marks = [...document.querySelectorAll('#dial .mark')];
+r.ringIcons = marks.map((m) => m.className.replace('mark', '').trim());
+const box = q('#dial').getBoundingClientRect();
+const centres = marks.map((m) => { const b = m.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+r.minIconDistance = Math.round(Math.min(...centres.slice(1).map((c, i) => Math.hypot(c[0] - centres[i][0], c[1] - centres[i][1]))));
+r.iconSize = Math.round(marks[0].getBoundingClientRect().width);
+// The white progress head should sit between the "now" icon and the end of the ring.
+const arc = q('#dial .ring-arc');
+r.ringProgress = (1 - arc.getAttribute('stroke-dashoffset') / arc.dataset.c).toFixed(3);
+r.expectedProgress = (7 / 8 + (1 / 8) * (12 / 24)).toFixed(3);
+r.errors = window.__errs;
+return r;
+

@@ -299,10 +299,13 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .linear .ends b { display: block; color: var(--moon); font-weight: 500; font-size: 15px; }
 .linear .ends > :last-child { text-align: right; }
 .linear button { text-align: left; }
-.linear .ends b { white-space: nowrap; }
 .linear button b { display: inline-flex; align-items: center; gap: 6px; }
 
 .actions { margin-top: 26px; }
+.actions .btn { white-space: nowrap; padding-inline: 12px; }
+/* A clock of 100 hours or more has one more digit. */
+.dial .clock.long { font-size: clamp(38px, 12.4vw, 52px); }
+.today-hero .time.long { font-size: 38px; }
 .stage-link { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 22px; padding: 14px 16px; border-radius: var(--r-m); background: color-mix(in srgb, var(--c) 10%, var(--dusk)); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); text-align: left; }
 .stage-link .grow { flex: 1; }
 .stage-link .t { font-weight: 500; }
@@ -362,8 +365,10 @@ button.mark:active { transform: scale(0.92); }
 .dial .mark { position: absolute; z-index: 2; margin: -18px 0 0 -18px; }
 .dial .mark::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; } /* a 50px touch target */
 
-.stage-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-.stage-row::before { content: ""; position: absolute; left: 18px; right: 18px; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: linear-gradient(90deg, #F2C879, #F2A65A, #EE7F6B, #E0648F, #A77BF3, #6FD3C7); opacity: 0.35; }
+.stage-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 2px; }
+.stage-row .mark { width: 29px; height: 29px; }
+.stage-row .mark::after { content: ""; position: absolute; inset: -8px -2px; }
+.stage-row::before { content: ""; position: absolute; left: 14px; right: 14px; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: linear-gradient(90deg, #F2C879, #F2A65A, #EE7F6B, #E0648F, #A77BF3, #8EA2FF, #6FD3C7, #7FD18B, #D9C36A, #E9E3F5); opacity: 0.35; }
 .stage-row .mark.sel { transform: scale(1.16); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 24%, transparent); }
 .stage-row .mark.now.sel { animation: none; }
 

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HOUR, MIN, dayKey, addDays, startOfDay, startOfWeek, monthGrid, toLocalInput, fromLocalInput, fmtHMS, fmtMS, fmtDur, fmtClock, fmtClockDay, fmtHours, fmtWhen } from '../js/lib/time.js';
 import * as F from '../js/lib/fasting.js';
-import { STAGES, stageAt, stageIndexAt, ringMarkers, TIMELINE_HOURS } from '../js/lib/stages.js';
+import { STAGES, stageAt, stageIndexAt, ringMarkers, ringSegments, ringFraction, TIMELINE_HOURS } from '../js/lib/stages.js';
 import { breathAt, breathStats, milestones, cycleSeconds, estimateMs, INHALE_SHARE } from '../js/lib/breath.js';
 import { dueReminders, buildICS, reminderTitle, DEFAULT_REMINDERS } from '../js/lib/reminders.js';
 import { L, N, dec, setLang, getLang, detectLang } from '../js/lib/i18n.js';
@@ -68,7 +68,8 @@ test('time validation for edited records', () => {
   assert.match(F.validateTimes(at(2026, 5, 10, 8), at(2026, 5, 10, 14), now), /future/);
   assert.match(F.validateTimes(at(2026, 5, 9, 10), at(2026, 5, 10, 10), now, others), /overlap/);
   assert.equal(F.validateTimes(at(2026, 5, 8, 21), at(2026, 5, 9, 13), now, others, others[0].id), null, 'a record does not clash with itself');
-  assert.match(F.validateTimes(at(2026, 5, 1, 8), at(2026, 5, 9, 8), now), /48 hours/);
+  assert.match(F.validateTimes(at(2026, 4, 30, 8), at(2026, 5, 10, 8), now), /8 days/);
+  assert.equal(F.validateTimes(at(2026, 5, 1, 8), at(2026, 5, 4, 8), at(2026, 5, 4, 9)), null, 'a three-day fast is a valid record');
   assert.match(F.validateStart(at(2026, 5, 9, 11), now, others), /overlap/);
   assert.equal(F.validateStart(at(2026, 5, 9, 13), now, others), null);
   assert.match(F.validateStart(now + HOUR, now), /future/);
@@ -171,7 +172,7 @@ test('eating window', () => {
 test('plans and weight conversion', () => {
   assert.equal(F.planLabel({ id: 'omad', fastH: 23 }), 'OMAD');
   assert.equal(F.planLabel({ id: 'custom', fastH: 15.5 }), '15.5:8.5');
-  assert.equal(F.clampFastHours(99), 24);
+  assert.equal(F.clampFastHours(99), 99);
   assert.equal(F.clampFastHours(0), 1);
   assert.equal(F.clampFastHours(13.3), 13.5);
   assert.deepEqual(F.PRESETS.map((p) => p.fastH), [12, 14, 16, 18, 20, 23]);
@@ -206,10 +207,51 @@ test('stage icons sit on the ring at their starting hour', () => {
   for (const h of [1, 4, 8.5, 12, 13, 14, 16, 18, 20, 23, 24]) {
     const marks = ringMarkers(h);
     assert.equal(marks[0].stage.id, 'fed');
-    for (const m of marks) assert.ok(m.angle >= 0 && m.angle <= 334, `${h} h: ${m.stage.id} at ${m.angle}`);
-    for (let i = 1; i < marks.length; i++) assert.ok(marks[i].angle - marks[i - 1].angle >= 26, `${h} h: icons overlap`);
+    for (const m of marks) assert.ok(m.angle >= 0 && m.angle <= 340, `${h} h: ${m.stage.id} at ${m.angle}`);
+    for (let i = 1; i < marks.length; i++) assert.ok(marks[i].angle - marks[i - 1].angle >= 20, `${h} h: icons overlap`);
   }
   assert.deepEqual(ringMarkers(0), []);
+});
+
+test('multi-day fasts: stages, ring and plans up to seven days', () => {
+  assert.equal(TIMELINE_HOURS, 168);
+  assert.equal(F.MAX_FAST_H, 168);
+  assert.deepEqual(STAGES.map((s) => s.id), ['fed', 'settling', 'stored', 'fat', 'ketones', 'glucose', 'cellular', 'ketosis', 'sparing', 'extended']);
+  assert.equal(stageAt(30).id, 'glucose');
+  assert.equal(stageAt(60).id, 'ketosis');
+  assert.equal(stageAt(80).id, 'sparing');
+  assert.equal(stageAt(150).id, 'extended');
+  assert.equal(stageAt(400).id, 'extended');
+  // A three-day fast shows every stage that begins before 72 hours, evenly spaced.
+  assert.deepEqual(ringMarkers(72).map((m) => [m.stage.id, m.angle]), [['fed', 0], ['settling', 45], ['stored', 90], ['fat', 135], ['ketones', 180], ['glucose', 225], ['cellular', 270], ['ketosis', 315]]);
+  assert.equal(ringMarkers(168).length, 10);
+  // For every length the app allows: no icon is dropped beyond a day, icons never
+  // overlap, the shares fill the ring, and the progress head only moves forward,
+  // reaching each icon exactly when its stage begins.
+  for (let t = 1; t <= 168; t += 0.5) {
+    const segs = ringSegments(t), marks = ringMarkers(t);
+    assert.ok(Math.abs(segs.reduce((a, g) => a + g.share, 0) - 1) < 1e-9, `${t} h: shares`);
+    if (t > 24) assert.equal(marks.length, segs.length, `${t} h: an icon is missing`);
+    for (let i = 1; i < marks.length; i++) assert.ok(marks[i].angle - marks[i - 1].angle >= 20, `${t} h: icons overlap`);
+    for (const g of segs) assert.ok(Math.abs(ringFraction(g.stage.from, t) - g.start) < 1e-9, `${t} h: ${g.stage.id} icon and progress disagree`);
+    let prev = -1;
+    for (let h = 0; h <= t; h += 0.25) { const f = ringFraction(h, t); assert.ok(f >= prev && f <= 1 + 1e-9, `${t} h at ${h}`); prev = f; }
+    assert.ok(Math.abs(ringFraction(t, t) - 1) < 1e-9);
+  }
+  // Up to a day the ring is a plain clock.
+  assert.equal(ringFraction(4, 16), 0.25);
+  assert.equal(ringFraction(12, 24), 0.5);
+  assert.ok(ringFraction(20, 16) > 1);
+  // Plans.
+  assert.deepEqual(F.LONG_PRESETS.map((p) => p.fastH), [36, 48, 72]);
+  assert.equal(F.planLabel({ id: '72h', fastH: 72 }), '72 h');
+  assert.equal(F.planLabel({ id: 'custom', fastH: 100 }), '100 h');
+  assert.equal(F.clampFastHours(72), 72);
+  assert.equal(F.clampFastHours(500), 168);
+  assert.equal(normalize({ settings: { plan: { id: '72h', fastH: 72 } } }).settings.plan.fastH, 72);
+  const a = F.startFast(0, { id: '72h', fastH: 72 });
+  assert.equal(F.goalTime(a, HOUR), 72 * HOUR);
+  assert.equal(F.eatingWindow(1000, { id: '72h', fastH: 72 }, 2000).open, false, 'no eating-window countdown after a multi-day plan');
 });
 
 test('language: every text follows the chosen language', () => {
@@ -347,7 +389,7 @@ test('data: defaults, normalisation and import', () => {
     sessions: [{ start: 1, end: 2, rounds: [{ retentionMs: 61000 }, null] }],
     activeFast: { start: now - HOUR, targetH: 16 },
   }, now);
-  assert.equal(messy.settings.plan.fastH, 24);
+  assert.equal(messy.settings.plan.fastH, 99);
   assert.equal(messy.settings.units, 'lb');
   assert.equal(messy.settings.breath.breaths, 60);
   assert.equal(messy.settings.breath.pace, 'medium');

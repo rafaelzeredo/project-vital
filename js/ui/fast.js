@@ -2,7 +2,7 @@ import * as store from '../store.js';
 import { $, act, icon, ring, setRing, esc, toast, sheet, confirmSheet, seg, barChart, lineChart, stepper, steps, headTools } from './kit.js';
 import { HOUR, dayKey, addDays, addMonths, startOfDay, monthGrid, weekdayLabels, parseDayKey, fmtHMS, fmtDur, fmtClockDay, fmtWhen, fmtWhenLower, fmtDay, fmtMonthYear, fmtHours, toLocalInput, fromLocalInput } from '../lib/time.js';
 import * as F from '../lib/fasting.js';
-import { STAGES, stageAt } from '../lib/stages.js';
+import { STAGES, stageAt, ringSegments, ringFraction } from '../lib/stages.js';
 import { L, N, dec, cap, locale } from '../lib/i18n.js';
 import { ringMarks, stageRow, stageIcon } from './stageview.js';
 
@@ -29,9 +29,15 @@ export function addWater(glasses) {
   });
 }
 
-function stageSegments(targetH) {
-  return STAGES.filter((s) => s.from < targetH).map((s) => ({ share: (Math.min(s.to, targetH) - s.from) / targetH, color: s.color }));
-}
+const stageSegments = (targetH) => ringSegments(targetH);
+
+// "16 h fast, 8 h to eat" for daily plans; "72 h fast, 3 days" for longer ones.
+const days = (h) => { const d = dec(String(Math.round((h / 24) * 10) / 10)); return L(`${d} days`, `${d} dias`); };
+const planSummary = (h, bold = false) => {
+  const f = bold ? `<b>${fmtHours(h)} h</b>` : `${fmtHours(h)} h`;
+  return h > 24 ? L(`${f} fast, ${days(h)}`, `${f} de jejum, ${days(h)}`)
+    : L(`${f} fast, ${fmtHours(24 - h)} h to eat`, `${f} de jejum, ${fmtHours(24 - h)} h para comer`);
+};
 
 const goalText = (el, target) => (el >= target
   ? L(`Goal reached, <b>${fmtDur(el - target)}</b> over`, `Meta atingida, <b>${fmtDur(el - target)}</b> a mais`)
@@ -46,12 +52,12 @@ function timerView(s, now) {
   if (a) {
     const el = F.elapsedMs(a, now), target = a.targetH * HOUR, hours = el / HOUR, st = stageAt(hours);
     const done = el >= target;
-    lastKey = `a|${st.id}|${done}|${!!a.pausedAt}`;
-    dial = `<div class="dial" id="dial">${ring({ progress: el / target, segments: stageSegments(a.targetH), width: 7 })}
+    lastKey = `a|${st.id}|${done}|${!!a.pausedAt}|${hours >= 100}`;
+    dial = `<div class="dial" id="dial">${ring({ progress: ringFraction(hours, a.targetH), segments: stageSegments(a.targetH), width: 7 })}
       ${ringMarks(a.targetH, hours)}
       <div class="core">
         <div class="state"><i class="dot ${a.pausedAt ? '' : 'pulse-dot'}" style="--c:${st.color}"></i>${a.pausedAt ? L('Paused', 'Pausado') : L('Fasting', 'Em jejum')}</div>
-        <div class="clock num" id="clock">${fmtHMS(el)}</div>
+        <div class="clock num ${hours >= 100 ? 'long' : ''}" id="clock">${fmtHMS(el)}</div>
         <div class="goal" id="goal">${goalText(el, target)}</div>
       </div></div>`;
     below = `
@@ -60,7 +66,7 @@ function timerView(s, now) {
         <span class="grow"><span class="t">${esc(st.name)}</span><div class="d">${esc(st.range)}</div></span>${icon('right', 18)}
       </button>
       <div class="linear" aria-label="${L('Fasting progress', 'Progresso do jejum')}">
-        <div class="bar"><div class="eat" style="width:${Math.max(0, (24 - a.targetH) / 24) * 100}%"></div><div class="fill" id="lin" style="width:${Math.min(1, el / (24 * HOUR)) * 100}%"></div></div>
+        <div class="bar"><div class="eat" style="width:${Math.max(0, (24 - a.targetH) / 24) * 100}%"></div><div class="fill" id="lin" style="width:${Math.min(1, el / (Math.max(24, a.targetH) * HOUR)) * 100}%"></div></div>
         <div class="ends">
           <button data-act="fast-edit-start" aria-label="${L('Change start time', 'Alterar início')}">${L('Started', 'Início')}<b>${esc(fmtWhen(a.start, now))} ${icon('edit', 14)}</b></button>
           <div>${L('Goal', 'Meta')}, ${fmtHours(a.targetH)} h<b id="goal-at">${esc(fmtWhen(F.goalTime(a, now), now))}</b></div>
@@ -89,7 +95,7 @@ function timerView(s, now) {
         ${ringMarks(plan.fastH, null)}
         <div class="core"><div class="state">${L('Not fasting', 'Fora do jejum')}</div>
         <div class="clock serif" style="font-weight:400;letter-spacing:0">${esc(label)}</div>
-        <div class="goal">${L(`<b>${fmtHours(plan.fastH)} h</b> fast, ${fmtHours(24 - plan.fastH)} h to eat`, `<b>${fmtHours(plan.fastH)} h</b> de jejum, ${fmtHours(24 - plan.fastH)} h para comer`)}</div></div></div>`;
+        <div class="goal">${planSummary(plan.fastH, true)}</div></div></div>`;
     }
     below = `
       <div class="actions"><button class="btn wide" data-act="fast-start">${L(`Start ${esc(label)} fast`, `Iniciar jejum ${esc(label)}`)}</button></div>
@@ -267,11 +273,11 @@ function tick() {
   const s = store.get(), now = Date.now(), a = s.activeFast;
   if (a) {
     const el = F.elapsedMs(a, now), target = a.targetH * HOUR, st = stageAt(el / HOUR);
-    if (lastKey !== `a|${st.id}|${el >= target}|${!!a.pausedAt}`) return render(root, sub);
+    if (lastKey !== `a|${st.id}|${el >= target}|${!!a.pausedAt}|${el >= 100 * HOUR}`) return render(root, sub);
     $('#clock', root).textContent = fmtHMS(el);
     $('#goal', root).innerHTML = goalText(el, target);
-    setRing($('#dial svg', root), el / target);
-    $('#lin', root).style.width = `${Math.min(1, el / (24 * HOUR)) * 100}%`;
+    setRing($('#dial svg', root), ringFraction(el / HOUR, a.targetH));
+    $('#lin', root).style.width = `${Math.min(1, el / (Math.max(24, a.targetH) * HOUR)) * 100}%`;
     if (a.pausedAt) $('#goal-at', root).textContent = fmtWhen(F.goalTime(a, now), now);
   } else {
     const win = F.eatingWindow(s.lastFastEnd, s.settings.plan, now);
@@ -427,15 +433,19 @@ act('weight-del', async (t) => {
 export function openPlans() {
   const draw = (el) => {
     const plan = store.get().settings.plan;
-    const custom = !F.PRESETS.some((p) => p.id === plan.id);
-    const fh = fmtHours(plan.fastH), eh = fmtHours(24 - plan.fastH);
+    const custom = !F.findPreset(plan.id);
+    const row = (p) => `<button class="plan" role="radio" aria-checked="${p.id === plan.id}" data-plan="${p.id}"><span class="name">${p.name}</span><span class="note">${esc(p.note)}</span><span class="tick">${icon('check', 14)}</span></button>`;
     el.innerHTML = `
       <div role="radiogroup" aria-label="${L('Fasting plan', 'Plano de jejum')}">
-      ${F.PRESETS.map((p) => `<button class="plan" role="radio" aria-checked="${p.id === plan.id}" data-plan="${p.id}"><span class="name">${p.name}</span><span class="note">${esc(p.note)}</span><span class="tick">${icon('check', 14)}</span></button>`).join('')}
-      <button class="plan" role="radio" aria-checked="${custom}" data-plan="custom"><span class="name">${L('Custom', 'Personalizado')}</span><span class="note">${custom ? L(`${fh} hours fasting, ${eh} hours to eat.`, `${fh} horas de jejum, ${eh} horas para comer.`) : L('Choose your own number of fasting hours.', 'Escolha quantas horas de jejum você quer.')}</span><span class="tick">${icon('check', 14)}</span></button>
+      ${F.PRESETS.map(row).join('')}
+      <div class="h3" style="margin:22px 0 10px">${L('Longer fasts', 'Jejuns longos')}</div>
+      ${F.LONG_PRESETS.map(row).join('')}
+      <button class="plan" role="radio" aria-checked="${custom}" data-plan="custom"><span class="name">${L('Custom', 'Personalizado')}</span><span class="note">${custom ? `${planSummary(plan.fastH)}.` : L('Any length from 1 hour to 7 days.', 'Qualquer duração, de 1 hora a 7 dias.')}</span><span class="tick">${icon('check', 14)}</span></button>
       </div>
-      ${custom ? `<div class="panel tight" style="margin-top:10px"><div class="spread"><div class="h3">${L('Fasting hours', 'Horas de jejum')}</div><output class="num" id="cp-out">${fh} h</output></div>
-        <input type="range" id="cp-range" min="1" max="${F.MAX_FAST_H}" step="0.5" value="${plan.fastH}" aria-label="${L('Fasting hours', 'Horas de jejum')}"></div>` : ''}`;
+      ${custom ? `<div class="panel tight" style="margin-top:10px"><div class="spread"><div class="h3">${L('Fasting hours', 'Horas de jejum')}</div>
+          <span class="stepper"><button data-cp="-1" aria-label="${L('One hour less', 'Uma hora a menos')}">${icon('minus', 18)}</button><output class="num" id="cp-out">${fmtHours(plan.fastH)} h</output><button data-cp="1" aria-label="${L('One hour more', 'Uma hora a mais')}">${icon('plus', 18)}</button></span></div>
+        <input type="range" id="cp-range" min="1" max="${F.MAX_FAST_H}" step="1" value="${plan.fastH}" aria-label="${L('Fasting hours', 'Horas de jejum')}"></div>` : ''}
+      <p class="small muted" style="margin-top:14px">${L('Fasts longer than 24 hours carry more risk. Speak to a doctor first.', 'Jejuns de mais de 24 horas têm mais risco. Fale antes com um médico.')}</p>`;
     $('#cp-range', el)?.addEventListener('input', (e) => { $('#cp-out', el).textContent = `${fmtHours(Number(e.target.value))} h`; });
     $('#cp-range', el)?.addEventListener('change', (e) => { setPlan({ id: 'custom', fastH: F.clampFastHours(Number(e.target.value)) }); draw(el); });
   };
@@ -450,9 +460,11 @@ export function openPlans() {
       const host = $('#plans', el);
       draw(host);
       host.addEventListener('click', (e) => {
+        const step = e.target.closest('[data-cp]');
+        if (step) { setPlan({ id: 'custom', fastH: F.clampFastHours(store.get().settings.plan.fastH + Number(step.dataset.cp)) }); draw(host); return; }
         const id = e.target.closest('[data-plan]')?.dataset.plan;
         if (!id) return;
-        const preset = F.PRESETS.find((p) => p.id === id);
+        const preset = F.findPreset(id);
         const cur = store.get().settings.plan;
         setPlan(preset ? { id: preset.id, fastH: preset.fastH } : { id: 'custom', fastH: cur.fastH });
         draw(host);

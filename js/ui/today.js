@@ -2,7 +2,7 @@ import * as store from '../store.js';
 import { $, act, icon, ring, setRing, esc, toast, headTools } from './kit.js';
 import { HOUR, dayKey, addDays, startOfWeek, fmtHMS, fmtDur, fmtWhenLower, fmtClockDay, fmtLongDate, fmtMS, fmtHours } from '../lib/time.js';
 import * as F from '../lib/fasting.js';
-import { STAGES, stageIndexAt } from '../lib/stages.js';
+import { STAGES, stageIndexAt, ringSegments, ringFraction } from '../lib/stages.js';
 import { breathStats, estimateMs } from '../lib/breath.js';
 import { L, N, locale } from '../lib/i18n.js';
 import { startSession } from './session.js';
@@ -22,11 +22,8 @@ const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').mat
 
 function stageStrip(hours, targetH) {
   const idx = stageIndexAt(hours);
-  const shown = STAGES.filter((s) => s.from < Math.max(targetH, hours + 0.01));
-  return `<div class="stage-strip" aria-hidden="true">${shown.map((s) => {
-    const i = STAGES.indexOf(s);
-    return `<i class="${i < idx ? 'past' : i === idx ? 'now' : ''}" style="--c:${s.color};--w:${Math.min(s.to, Math.max(targetH, hours)) - s.from}"></i>`;
-  }).join('')}</div>`;
+  return `<div class="stage-strip" aria-hidden="true">${ringSegments(targetH).map((g) =>
+    `<i class="${g.index < idx ? 'past' : g.index === idx ? 'now' : ''}" style="--c:${g.color};--w:${g.share.toFixed(4)}"></i>`).join('')}</div>`;
 }
 
 function fastingHero(s, now) {
@@ -40,10 +37,10 @@ function fastingHero(s, now) {
       <a href="#/fast" class="top" style="text-decoration:none">
         <div style="flex:1;min-width:0">
           <div class="label"><i class="dot ${a.pausedAt ? '' : 'pulse-dot'}" style="--c:var(--ember)"></i>${a.pausedAt ? L('Fast paused', 'Jejum pausado') : L('Fasting', 'Em jejum')}</div>
-          <div class="time num" id="th-time">${fmtHMS(el)}</div>
+          <div class="time num ${hours >= 100 ? 'long' : ''}" id="th-time">${fmtHMS(el)}</div>
           <div class="of" id="th-of" data-done="${el >= target}">${el >= target ? L(`Goal of ${g} h reached`, `Meta de ${g} h atingida`) : L(`of ${g} h, goal ${goalAt}`, `de ${g} h, meta ${goalAt}`)}</div>
         </div>
-        <div style="width:86px;flex:none" id="th-ring">${ring({ progress: el / target, width: 10 })}</div>
+        <div style="width:86px;flex:none" id="th-ring">${ring({ progress: ringFraction(hours, a.targetH), width: 10 })}</div>
       </a>
       ${stageStrip(hours, a.targetH)}
       <button class="stage-now" data-act="stage-open" data-i="${idx}" style="--c:${stage.color}">
@@ -161,7 +158,8 @@ function tick() {
     const el = F.elapsedMs(a, now);
     if (stageIndexAt(el / HOUR) !== lastStage || !$('#th-time', root)) return render(root);
     $('#th-time', root).textContent = fmtHMS(el);
-    setRing($('#th-ring svg', root), el / (a.targetH * HOUR));
+    $('#th-time', root).classList.toggle('long', el >= 100 * HOUR);
+    setRing($('#th-ring svg', root), ringFraction(el / HOUR, a.targetH));
     if (el >= a.targetH * HOUR && $('#th-of', root).dataset.done !== 'true') render(root);
   } else {
     const eat = $('#th-eat', root);

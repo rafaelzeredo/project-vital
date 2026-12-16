@@ -14,13 +14,15 @@ no paid tier. Everything you record stays in the browser on your device.
 **Fasting**
 - Timer with start, pause, resume and end; the clock is always computed from stored
   timestamps, so it is correct after a reload, a locked phone or a closed tab.
-- Plans 12:12, 14:10, 16:8, 18:6, 20:4 and OMAD, plus a custom length from 1 to 24 hours.
+- Plans 12:12, 14:10, 16:8, 18:6, 20:4 and OMAD; longer fasts of 36, 48 and 72 hours;
+  and a custom length from 1 hour to 7 days.
 - Eating-window countdown after a fast ends.
 - Circular and linear progress. The stages of a fast sit on the ring as icons at the
   hour each one typically begins: filled once passed, glowing for the current one.
   Tap an icon for an animated scene, the approximate time range, the clock time it
-  falls at in this fast, and a short explanation. All six stages can be browsed
-  from there, whether or not a fast is running.
+  falls at in this fast, and a short explanation. There are ten stages, from the last meal to
+  day 7; a longer plan shows more of them on the ring. All can be browsed from there,
+  whether or not a fast is running.
 - History with a month calendar; add past fasts, correct start and end times, delete.
 - Insights by day, week and month: hours, average, total, longest, streaks, consistency.
 - Weight log (kg or lb) with a trend chart; water log with a daily goal.
@@ -69,13 +71,13 @@ install first and then start using it. Use "Export backup" in Settings from time
 node --test tests/
 ```
 
-28 tests: 23 cover the time, fasting, stage, ring-icon, language, breathing, reminder
+29 tests: 24 cover the time, fasting, stage, ring-icon, language, breathing, reminder
 and data logic, and 5 guard hosting (the offline cache list matches the files, no
 absolute paths, the install tags are present). One of them fails if any screen text
 is written in only one language.
 
 `tests/webkit/` holds a small Swift harness that drives the app in the system
-WebKit engine (the engine Safari uses) at an iPhone-sized viewport, runs 15
+WebKit engine (the engine Safari uses) at an iPhone-sized viewport, runs 16
 scripted steps and saves a screenshot of each. macOS only; it opens a small window
 at the right edge of the screen while it runs.
 
@@ -129,8 +131,9 @@ is a deploy. `.nojekyll` turns off Jekyll processing.
 
 Vital is not medical advice and is not suitable for everyone. Do not fast without
 medical guidance if you are pregnant or breastfeeding, under 18, have or have had an
-eating disorder, or take glucose-lowering medication. The app caps plans at 24 hours
-and does not recommend extended fasting. Never practise breath holds in or near water,
+eating disorder, or take glucose-lowering medication. The app can time fasts of up to 7 days
+but does not recommend them: fasts longer than 24 hours carry more risk and call for
+medical guidance. Never practise breath holds in or near water,
 while driving, or standing.
 
 Showing the stages of a fast around a timer ring, a "body status" tracker and

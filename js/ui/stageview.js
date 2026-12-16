@@ -33,9 +33,9 @@ export function ringMarks(targetH, hours) {
   }).join('');
 }
 
-// All six stages in a row. `attr(i)` supplies what a tap should do.
+// Every stage in a row. `attr(i)` supplies what a tap should do.
 export function stageRow({ hours = null, selected = -1, attr = (i) => `data-act="stage-open" data-i="${i}"` } = {}) {
-  return `<div class="stage-row">${STAGES.map((s, i) => `<button class="mark ${stageState(i, hours)} ${i === selected ? 'sel' : ''}" ${attr(i)} style="--c:${s.color}" aria-label="${esc(s.name)}. ${esc(s.range)}" ${i === selected ? 'aria-current="true"' : ''}>${stageIcon(s, 17)}</button>`).join('')}</div>`;
+  return `<div class="stage-row">${STAGES.map((s, i) => `<button class="mark ${stageState(i, hours)} ${i === selected ? 'sel' : ''}" ${attr(i)} style="--c:${s.color}" aria-label="${esc(s.name)}. ${esc(s.range)}" ${i === selected ? 'aria-current="true"' : ''}>${stageIcon(s, 14)}</button>`).join('')}</div>`;
 }
 
 // ---------------------------------------------------------------- scenes
@@ -101,6 +101,40 @@ function scene(stage) {
     };
     const orbit = (r, n, d, rev) => `<g class="spin ${rev ? 'rev' : ''}" style="--d:${d}s"><circle cx="120" cy="120" r="${r}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-dasharray="2 7" stroke-linecap="round"/>${Array.from({ length: n }, (_, i) => molecule(r, (Math.PI * 2 * i) / n + r)).join('')}</g>`;
     art = `${orbit(92, 4, 46, false)}${orbit(62, 3, 30, true)}${orbit(34, 2, 18, false)}<circle cx="120" cy="120" r="30" fill="url(#sc-core)"/>`;
+  } else if (stage.id === 'glucose') {
+    // Three raw materials flowing into the liver's workshop, one new sugar coming out.
+    const feeds = [[40, 60], [36, 150], [78, 204]].map(([x, y], i) => {
+      const p = `M${x} ${y} Q ${(x + 132) / 2} ${y - 18 + i * 14}, 132 120`;
+      return `<circle cx="${x}" cy="${y}" r="9" fill="${c}" fill-opacity=".3" stroke="${c}" stroke-width="1.4"/>
+        <path d="${p}" fill="none" stroke="${c}" stroke-opacity=".3" stroke-dasharray="2 7" stroke-linecap="round"/>${still ? '' : `<circle r="3.4" fill="#fff"><animateMotion dur="${3 + i * 0.6}s" begin="${-i}s" repeatCount="indefinite" path="${p}"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="${3 + i * 0.6}s" begin="${-i}s" repeatCount="indefinite"/></circle>`}`;
+    }).join('');
+    const hex = (r) => Array.from({ length: 6 }, (_, i) => `${(150 + r * Math.cos(Math.PI / 3 * i + Math.PI / 6)).toFixed(1)},${(120 + r * Math.sin(Math.PI / 3 * i + Math.PI / 6)).toFixed(1)}`).join(' ');
+    art = `${feeds}<circle cx="150" cy="120" r="56" fill="url(#sc-core)" opacity=".4"/>
+      <polygon points="${hex(40)}" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon class="fade-cycle" style="--d:4s;--lo:.35" points="${hex(22)}" fill="${c}"/>
+      <path d="M150 110v20M140 120h20" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`;
+  } else if (stage.id === 'ketosis') {
+    // A steady supply: even waves of fuel around a bright, calm centre.
+    const wave = (y, o, w) => `<path class="flow" d="M-40 ${y} C -10 ${y - 12}, 20 ${y + 12}, 50 ${y} S 110 ${y - 12}, 140 ${y} S 200 ${y + 12}, 230 ${y} S 290 ${y - 12}, 320 ${y}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`;
+    const rings = [44, 62, 80].map((r, i) => `<circle class="fade-cycle" style="--d:5s;--lo:.08;animation-delay:${-i * 1.2}s" cx="120" cy="120" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`).join('');
+    art = `<g clip-path="url(#sc-clip)">${wave(58, 0.35, 2.5)}${wave(182, 0.35, 2.5)}${wave(200, 0.2, 2)}</g>${rings}
+      <circle cx="120" cy="120" r="40" fill="url(#sc-core)"/><circle cx="120" cy="120" r="9" fill="#fff"/>`;
+  } else if (stage.id === 'sparing') {
+    // Something worth keeping, held behind a shield while fuel passes outside.
+    const bits = Array.from({ length: 10 }, (_, i) => {
+      const a = (Math.PI * 2 * i) / 10 + 0.3, r = 86 + rnd(i) * 10;
+      return `<circle class="fade-cycle" style="--d:${4 + rnd(i, 2) * 4}s;--lo:.1;animation-delay:${-(rnd(i, 3) * 5).toFixed(2)}s" cx="${(120 + r * Math.cos(a)).toFixed(1)}" cy="${(120 + r * Math.sin(a)).toFixed(1)}" r="${(3 + rnd(i, 4) * 3).toFixed(1)}" fill="${c}"/>`;
+    }).join('');
+    art = `${bits}<circle cx="120" cy="122" r="52" fill="url(#sc-core)" opacity=".35"/>
+      <path d="M120 58 L168 76 V116 C168 150 147 172 120 186 C93 172 72 150 72 116 V76 Z" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>
+      <g class="fade-cycle" style="--d:5s;--lo:.6"><rect x="104" y="100" width="32" height="12" rx="6" fill="${c}"/><rect x="98" y="118" width="44" height="12" rx="6" fill="${c}"/><rect x="104" y="136" width="32" height="12" rx="6" fill="${c}"/></g>`;
+  } else if (stage.id === 'extended') {
+    // Days going by: a sun on the horizon and a row of seven days.
+    const rays = Array.from({ length: 9 }, (_, i) => { const a = Math.PI + (Math.PI * i) / 8; return `<line x1="${(120 + 50 * Math.cos(a)).toFixed(1)}" y1="${(138 + 50 * Math.sin(a)).toFixed(1)}" x2="${(120 + 64 * Math.cos(a)).toFixed(1)}" y2="${(138 + 64 * Math.sin(a)).toFixed(1)}" stroke="${c}" stroke-width="3" stroke-linecap="round" class="fade-cycle" style="--d:6s;--lo:.25;animation-delay:${-i * 0.6}s"/>`; }).join('');
+    const days = Array.from({ length: 7 }, (_, i) => `<circle cx="${60 + i * 20}" cy="172" r="6" fill="${c}" fill-opacity="${i < 5 ? 0.9 : 0.25}" stroke="${c}" stroke-width="1.2"/>`).join('');
+    art = `<g clip-path="url(#sc-clip)"><circle cx="120" cy="138" r="70" fill="url(#sc-core)" opacity=".35"/>${rays}
+      <path d="M82 138 A 38 38 0 0 1 158 138 Z" fill="${c}"/>
+      <line x1="30" x2="210" y1="138" y2="138" stroke="${c}" stroke-width="3" stroke-linecap="round"/>${days}</g>`;
   } else {
     // A cell tidying itself: a membrane, drifting fragments, a recycling loop.
     const arc = (a0) => {
