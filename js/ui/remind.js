@@ -2,8 +2,7 @@ import * as store from '../store.js';
 import { toast } from './kit.js';
 import { dueReminders, reminderTitle } from '../lib/reminders.js';
 import { L } from '../lib/i18n.js';
-import { elapsedMs } from '../lib/fasting.js';
-import { HOUR, dayKey } from '../lib/time.js';
+import { dayKey } from '../lib/time.js';
 
 export const notificationsSupported = () => 'Notification' in window && 'serviceWorker' in navigator;
 export const notificationState = () => (notificationsSupported() ? Notification.permission : 'unsupported');
@@ -32,10 +31,5 @@ export function runReminders() {
   if (due.length) {
     store.update((st) => { for (const r of due) st.fired[r.id] = dayKey(now); }, { silent: true });
     due.forEach((r) => notify(reminderTitle(r)));
-  }
-  const a = s.activeFast;
-  if (a && !a.goalNotified && elapsedMs(a, now) >= a.targetH * HOUR) {
-    store.update((st) => { st.activeFast.goalNotified = true; }, { silent: true });
-    notify(L('Fasting goal reached', 'Meta de jejum alcançada'), L(`You have fasted for ${a.targetH} hours`, `Você jejuou por ${a.targetH} horas`));
   }
 }

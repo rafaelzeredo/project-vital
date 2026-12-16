@@ -1,14 +1,13 @@
 import * as store from '../store.js';
 import { $, act, icon, esc, toast, sheet, confirmSheet, seg, toggle, saveFile } from './kit.js';
-import { planLabel, newId } from '../lib/fasting.js';
+import { newId } from '../lib/fasting.js';
 import { buildICS, validTime, reminderTitle } from '../lib/reminders.js';
 import { dayKey, fmtClock } from '../lib/time.js';
 import { L, N, LANGS, getLang, locale } from '../lib/i18n.js';
 import { notificationState, askNotifications, notify } from './remind.js';
-import { openPlans } from './fast.js';
 import { safetyPoints } from './session.js';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 
 export const fastingCautions = () => [
   L('You are pregnant, trying to conceive, or breastfeeding.', 'Você está grávida, tentando engravidar ou amamentando.'),
@@ -91,7 +90,6 @@ function draw(el) {
     </div>
 
     <div class="group"><div class="h3">${L('Fasting', 'Jejum')}</div><div class="rows">
-      <button class="row" data-s="plan"><span class="grow"><span class="t">${L('Fasting plan', 'Plano de jejum')}</span><div class="d">${esc(planLabel(st.plan))}, ${L(`${st.plan.fastH} hours of fasting`, `${st.plan.fastH} horas de jejum`)}</div></span>${icon('right', 16)}</button>
       <div class="setting col"><div class="t">${L('Weight unit', 'Unidade de peso')}</div>${seg('units', [['kg', L('Kilograms', 'Quilos')], ['lb', L('Pounds', 'Libras')]], st.units, 'small')}</div>
       <div class="setting col"><div class="t">${L('Week starts on', 'A semana começa na')}</div>${seg('weekstart', [['1', L('Monday', 'Segunda')], ['0', L('Sunday', 'Domingo')]], String(st.weekStart), 'small')}</div>
     </div></div>
@@ -155,8 +153,7 @@ export function openSettings() {
         const b = e.target.closest('[data-s]');
         if (!b) return;
         const k = b.dataset.s;
-        if (k === 'plan') openPlans();
-        else if (k === 'rem-edit') editReminder(b.dataset.id);
+        if (k === 'rem-edit') editReminder(b.dataset.id);
         else if (k === 'rem-add') editReminder(null);
         else if (k === 'health') openHealthInfo();
         else if (k === 'install') openInstallHelp();

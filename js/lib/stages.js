@@ -1,5 +1,5 @@
 // The stages of a fast, shown on the fasting ring. Hours are approximate
-// ranges for teaching; the app does not measure anything in the body.
+// ranges for teaching; the stage follows the clock, nothing is measured.
 import { L } from './i18n.js';
 
 export const TIMELINE_HOURS = 168; // seven days: the longest fast the app will time
@@ -7,7 +7,9 @@ export const TIMELINE_HOURS = 168; // seven days: the longest fast the app will 
 // Text is [English, Portuguese].
 const DEFS = [
   {
-    id: 'fed', from: 0, to: 4, color: '#F2C879',
+    id: 'fed', from: 0, to: 4, 
+    more: ['Insulin, made by the beta cells of the pancreas, is the hormone in charge here. It moves glucose into muscle and liver cells, tops up glycogen and tells fat tissue to store rather than release. Gut hormones such as GLP-1 help it along, and ghrelin, the hunger hormone, drops after the meal.',
+      'A insulina, produzida pelas células beta do pâncreas, é o hormônio que comanda esta fase. Ela leva a glicose para as células dos músculos e do fígado, repõe o glicogênio e manda o tecido adiposo guardar em vez de liberar. Hormônios do intestino, como o GLP-1, ajudam nesse trabalho, e a grelina, o hormônio da fome, cai depois da refeição.'],
     name: ['Digesting and absorbing', 'Digestão e absorção'],
     range: ['Roughly 0–4 hours', 'Cerca de 0–4 horas'],
     lead: ['Your last meal is still being digested. Glucose from food is the main fuel, and insulin is raised to help store what is not needed right away.',
@@ -19,7 +21,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'settling', from: 4, to: 8, color: '#F2A65A',
+    id: 'settling', from: 4, to: 8, 
+    more: ['As insulin falls, glucagon takes over. Glucagon is made by the alpha cells of the pancreas and does the opposite job: it tells the liver to release glucose so blood sugar stays level. The balance between the two hormones, more than either one alone, decides whether the body stores or spends.',
+      'Com a insulina caindo, o glucagon assume. Ele é produzido pelas células alfa do pâncreas e faz o trabalho oposto: manda o fígado liberar glicose para o açúcar no sangue ficar estável. É o equilíbrio entre os dois hormônios, mais do que cada um sozinho, que decide se o corpo guarda ou gasta.'],
     name: ['Insulin settling', 'Insulina baixando'],
     range: ['Roughly 4–8 hours', 'Cerca de 4–8 horas'],
     lead: ['Absorption winds down. Blood glucose and insulin drift back toward their baseline, and glucagon begins to rise.',
@@ -31,7 +35,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'stored', from: 8, to: 12, color: '#EE7F6B',
+    id: 'stored', from: 8, to: 12, 
+    more: ['Glucagon is now the dominant signal and the liver breaks glycogen down into glucose. Ghrelin tends to rise around the times you usually eat and then fall again, which is why hunger passes even without food. If this stretch runs into the morning, the natural rise in cortisol also helps keep blood sugar up.',
+      'O glucagon passa a ser o sinal dominante, e o fígado quebra o glicogênio em glicose. A grelina costuma subir nos horários em que você normalmente come e depois cair de novo; por isso a fome passa mesmo sem comida. Se este trecho cai de manhã, a subida natural do cortisol também ajuda a manter o açúcar no sangue.'],
     name: ['Drawing on stored energy', 'Usando a energia armazenada'],
     range: ['Roughly 8–12 hours', 'Cerca de 8–12 horas'],
     lead: ['With no incoming food, the body leans more on its reserves. Liver glycogen supplies much of the glucose the brain and blood cells use.',
@@ -43,7 +49,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'fat', from: 12, to: 16, color: '#E0648F',
+    id: 'fat', from: 12, to: 16, 
+    more: ['Low insulin takes the brake off fat tissue: an enzyme called hormone-sensitive lipase starts splitting stored fat into fatty acids and glycerol. Noradrenaline, released by the nervous system, pushes the same way. The fatty acids fuel muscles and the heart, and the glycerol goes to the liver to be turned into glucose.',
+      'A insulina baixa solta o freio do tecido adiposo: uma enzima chamada lipase hormônio-sensível começa a quebrar a gordura guardada em ácidos graxos e glicerol. A noradrenalina, liberada pelo sistema nervoso, empurra na mesma direção. Os ácidos graxos alimentam os músculos e o coração, e o glicerol vai para o fígado virar glicose.'],
     name: ['Fat use increasing', 'Queima de gordura aumentando'],
     range: ['Roughly 12–16 hours', 'Cerca de 12–16 horas'],
     lead: ['As glycogen runs lower, a growing share of energy comes from fatty acids released from fat tissue.',
@@ -55,7 +63,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'ketones', from: 16, to: 24, color: '#A77BF3',
+    id: 'ketones', from: 16, to: 24, 
+    more: ['With insulin low and glucagon high, the liver turns part of the incoming fatty acids into ketones, mainly beta-hydroxybutyrate. Growth hormone starts to rise, which helps protect muscle while fat is used. Noradrenaline stays slightly raised, one reason many people feel alert rather than tired at this point.',
+      'Com a insulina baixa e o glucagon alto, o fígado transforma parte dos ácidos graxos que chegam em cetonas, principalmente o beta-hidroxibutirato. O hormônio do crescimento começa a subir, o que ajuda a proteger o músculo enquanto a gordura é usada. A noradrenalina segue um pouco elevada, um dos motivos de muita gente se sentir alerta, e não cansada, nesta altura.'],
     name: ['Ketone production rising', 'Produção de cetonas subindo'],
     range: ['Roughly 16–24 hours', 'Cerca de 16–24 horas'],
     lead: ['The liver converts some fatty acids into ketones, which the brain and muscles can use as fuel. Blood ketones begin to climb.',
@@ -67,7 +77,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'glucose', from: 24, to: 36, color: '#8EA2FF',
+    id: 'glucose', from: 24, to: 36, 
+    more: ['Glucagon and cortisol drive the liver, and to a smaller degree the kidneys, to build glucose from scratch, a process called gluconeogenesis. The raw materials are glycerol from fat, lactate from muscle and some amino acids. Insulin is low but not zero: a small amount is still needed to keep fat release and ketone production in check.',
+      'O glucagon e o cortisol fazem o fígado, e em menor grau os rins, fabricar glicose do zero, um processo chamado gliconeogênese. A matéria-prima é o glicerol da gordura, o lactato dos músculos e alguns aminoácidos. A insulina está baixa, mas não zerada: uma pequena quantidade ainda é necessária para manter sob controle a liberação de gordura e a produção de cetonas.'],
     name: ['Making new glucose', 'Fabricando glicose nova'],
     range: ['Roughly 24–36 hours', 'Cerca de 24–36 horas'],
     lead: ['The liver\'s glycogen is largely used up. It keeps blood sugar steady by building new glucose from glycerol, lactate and amino acids.',
@@ -79,7 +91,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'cellular', from: 36, to: 48, color: '#6FD3C7',
+    id: 'cellular', from: 36, to: 48, 
+    more: ['Inside cells, two sensors respond to the lack of food: mTOR, which promotes growth when nutrients and insulin are plentiful, quietens down, and AMPK, which detects low energy, becomes more active. In animal and cell studies this combination switches on autophagy. How strongly and how soon it happens in people is not yet known.',
+      'Dentro das células, dois sensores reagem à falta de comida: o mTOR, que estimula o crescimento quando há nutrientes e insulina de sobra, se aquieta, e a AMPK, que detecta pouca energia, fica mais ativa. Em estudos com animais e células, essa combinação liga a autofagia. Com que força e em quanto tempo isso acontece em pessoas ainda não se sabe.'],
     name: ['Cellular housekeeping', 'Faxina celular'],
     range: ['Around 36–48 hours, timing uncertain', 'Por volta de 36–48 horas, tempo incerto'],
     lead: ['Autophagy is how cells break down and recycle worn-out parts. It runs all the time and is thought to step up during longer periods without food.',
@@ -91,7 +105,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'ketosis', from: 48, to: 72, color: '#7FD18B',
+    id: 'ketosis', from: 48, to: 72, 
+    more: ['Insulin is at its lowest and growth hormone is released in larger pulses, several times the usual amount in studies of two- to three-day fasts. Noradrenaline is raised and resting energy use holds steady or rises slightly in these first days. Low insulin also makes the kidneys let go of sodium and water, which explains the quick early drop on the scale.',
+      'A insulina está no ponto mais baixo, e o hormônio do crescimento é liberado em pulsos maiores, várias vezes o normal em estudos com jejuns de dois a três dias. A noradrenalina está elevada, e o gasto de energia em repouso se mantém ou sobe um pouco nesses primeiros dias. A insulina baixa também faz os rins soltarem sódio e água, o que explica a queda rápida no peso no começo.'],
     name: ['Ketosis established', 'Cetose estabelecida'],
     range: ['Roughly day 2 to day 3', 'Cerca do 2º ao 3º dia'],
     lead: ['Blood ketones are now many times higher than after an overnight fast, and the brain draws a large share of its energy from them.',
@@ -103,7 +119,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'sparing', from: 72, to: 120, color: '#D9C36A',
+    id: 'sparing', from: 72, to: 120, 
+    more: ['The thyroid hormone T3, which sets the pace of metabolism, falls, and leptin, the hormone that reports on fat stores, is low. Growth hormone stays high, but IGF-1, which normally carries out its growth signals, drops. The overall message is to conserve: use fat, protect protein, spend less.',
+      'O hormônio tireoidiano T3, que dita o ritmo do metabolismo, cai, e a leptina, o hormônio que informa sobre as reservas de gordura, fica baixa. O hormônio do crescimento continua alto, mas o IGF-1, que normalmente executa os sinais de crescimento dele, diminui. A mensagem geral é poupar: usar gordura, proteger proteína, gastar menos.'],
     name: ['Protein sparing', 'Poupando proteína'],
     range: ['Roughly day 3 to day 5', 'Cerca do 3º ao 5º dia'],
     lead: ['Because ketones cover much of the brain\'s needs, the body has to make less glucose from amino acids, and muscle protein breakdown slows compared with the first days.',
@@ -115,7 +133,9 @@ const DEFS = [
     ],
   },
   {
-    id: 'extended', from: 120, to: TIMELINE_HOURS, color: '#E9E3F5',
+    id: 'extended', from: 120, to: TIMELINE_HOURS, 
+    more: ['Cortisol tends to run higher, while leptin, T3 and the reproductive hormones stay low. When eating starts again, insulin surges and pulls phosphate, potassium and magnesium into the cells. After a long fast that shift can be large enough to be dangerous, which is why food is brought back slowly and with supervision.',
+      'O cortisol tende a ficar mais alto, enquanto a leptina, o T3 e os hormônios reprodutivos seguem baixos. Quando a alimentação recomeça, a insulina dispara e puxa fosfato, potássio e magnésio para dentro das células. Depois de um jejum longo, essa mudança pode ser grande o bastante para ser perigosa; por isso a comida volta devagar e com acompanhamento.'],
     name: ['Prolonged fast', 'Jejum prolongado'],
     range: ['Roughly day 5 to day 7', 'Cerca do 5º ao 7º dia'],
     lead: ['The body now runs mainly on fat and ketones in a fairly steady state. What changes from here is the risk: minerals keep being lost, and eating again needs care.',
@@ -129,7 +149,8 @@ const DEFS = [
 ];
 
 export const STAGES = DEFS.map((d) => ({
-  id: d.id, from: d.from, to: d.to, color: d.color,
+  id: d.id, from: d.from, to: d.to, color: 'var(--accent)',
+  get more() { return L(...d.more); },
   get name() { return L(...d.name); },
   get range() { return L(...d.range); },
   get lead() { return L(...d.lead); },
@@ -187,3 +208,7 @@ export function ringMarkers(targetH) {
     .map((x) => ({ index: x.index, stage: x.stage, angle: x.start * 360 }))
     .filter((m) => m.angle <= 360 - MIN_GAP_DEG);
 }
+
+// The fasting ring always shows the whole journey: every stage, equally spaced.
+export const journeyFraction = (hours) => Math.min(1, ringFraction(hours, TIMELINE_HOURS));
+

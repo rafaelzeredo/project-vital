@@ -16,16 +16,13 @@ q('[data-ob=next]').click(); await w(200);
 r.blocked = q('[data-ob=next]').disabled;
 q('#ob-agree').click(); await w(100);
 q('[data-ob=next]').click(); await w(200);
-q('[data-plan="16:8"]').click(); await w(100);
-q('[data-ob=next]').click(); await w(200);
 window.__shot = q('.onboard h1').textContent;
 return r;
 
 //#STEP today-empty
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
 q('[data-ob=next]').click(); await w(400);
-const st = JSON.parse(localStorage.getItem('vital:v1'));
-return { onboardGone: !q('.onboard'), plan: st.settings.plan.id, greeting: q('.head h1').textContent, tabs: [...document.querySelectorAll('#tabbar a')].map((a) => a.textContent.trim()), errs: window.__errs };
+return { onboardGone: !q('.onboard'), greeting: q('.head h1').textContent, tabs: [...document.querySelectorAll('#tabbar a')].map((a) => a.textContent.trim()), errs: window.__errs };
 
 //#STEP fast-running
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -38,36 +35,39 @@ q('[data-act=fast-edit-start]').click(); await w(300);
 r.inputType = q('#es-in').type;
 q('#es-in').value = li(Date.now() - 13.5 * 3600000);
 q('#es-save').click(); await w(700);
-r.clock2 = q('#clock').textContent; r.goal = q('#goal').textContent; r.stage = q('.stage-link .t').textContent;
+r.clock2 = q('#clock').textContent; r.stage = q('.stage-link .t').textContent;
+r.planControls = document.querySelectorAll('[data-act=plan-open], [data-plan], [data-act=fast-pause], #goal').length;
+r.lotus = !!q('#dial .lotus path');
+// The ring shows the whole journey: ten icons, the progress arc ends inside the current stage.
 const arc = q('#dial .ring-arc');
 r.ringProgress = (1 - arc.getAttribute('stroke-dashoffset') / arc.dataset.c).toFixed(3);
-const st = JSON.parse(localStorage.getItem('vital:v1')).activeFast;
-r.expected = ((Date.now() - st.start) / (st.targetH * 3600000)).toFixed(3);
-// Stage icons on the ring: one per stage that starts before the goal.
+r.expected = ((3 + (13.5 - 12) / 4) / 10).toFixed(3);
 const marks = [...document.querySelectorAll('#dial .mark')];
-r.ringIcons = marks.map((m) => m.className.replace('mark', '').trim());
+r.ringIcons = marks.map((m) => m.className.replace('mark', '').trim()).join(',');
 const box = q('#dial').getBoundingClientRect();
 r.iconsOnRing = marks.every((m) => { const b = m.getBoundingClientRect(); const d = Math.hypot(b.left + b.width / 2 - (box.left + box.width / 2), b.top + b.height / 2 - (box.top + box.height / 2)); return Math.abs(d / (box.width / 2) - 0.88) < 0.03; });
-q('#dial .mark.now').click(); await w(400);
-r.sheet = q('.sheet h2').textContent; r.sheetStage = q('.stage-title h3').textContent; r.sheetScene = !!q('.sheet .scene svg');
-r.notices = document.querySelectorAll('.sheet .notice').length;
-q('.scrim [data-close]').click(); await w(300);
+// Tapping an icon opens a compact panel, not a full-screen sheet.
+q('#dial .mark.now').click(); await w(700);
+const p = q('.stage-panel').getBoundingClientRect();
+r.panel = { title: q('.stage-panel h3').textContent, heightShare: (p.height / innerHeight).toFixed(2), hormones: q('.stage-panel h4 + p').textContent.length, fullScreenSheet: !!q('.scrim') };
+r.ringStillVisible = marks.every((m) => m.getBoundingClientRect().bottom <= p.top + 1);
+q('.stage-panel [data-sp=next]').click(); await w(300);
+r.panelNext = q('.stage-panel h3').textContent;
 return r;
 
 //#STEP fast-reload-check
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const r = {};
-q('[data-act=fast-pause]').click(); await w(300);
-const c1 = q('#clock').textContent; await w(1600);
-r.pauseFrozen = c1 === q('#clock').textContent;
-q('[data-act=fast-resume]').click(); await w(400);
+q('.stage-panel [data-sp=close]').click(); await w(400);
+r.panelClosed = !q('.stage-panel');
 const st = JSON.parse(localStorage.getItem('vital:v1')).activeFast;
 const [h, m, s] = q('#clock').textContent.split(':').map(Number);
 r.shownVsReal = [h * 3600 + m * 60 + s, Math.floor((Date.now() - st.start - st.pausedMs) / 1000)];
-q('[data-act=fast-end]').click(); await w(300);
-q('[data-do=save]').click(); await w(500);
+q('[data-act=fast-end]').click(); await w(400);
+r.endSheet = q('.sheet .ended').innerText.replace(/\n+/g, ' | ');
+q('[data-do=save]').click(); await w(600);
 const all = JSON.parse(localStorage.getItem('vital:v1'));
-r.saved = all.fasts.length; r.state = q('.dial .state').textContent.trim();
+r.saved = all.fasts.length; r.state = q('.readout .state').textContent.trim(); r.lastFast = q('.stage-link.last').innerText.replace(/\n+/g, ' | ');
 return r;
 
 //#STEP history
@@ -85,32 +85,42 @@ for (let d = 1; d <= 4; d++) {
 r.err = q('#rf-err')?.textContent || '';
 r.fasts = JSON.parse(localStorage.getItem('vital:v1')).fasts.length;
 r.calendarCells = document.querySelectorAll('.cal .day').length;
-r.marked = document.querySelectorAll('.cal .day.met, .cal .day.part').length;
+r.marked = document.querySelectorAll('.cal .day.met').length;
+r.rows = [...document.querySelectorAll('[data-act=fast-edit]')].map((e) => e.innerText.replace(/\n+/g, ' | '));
+r.stats = [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' '));
+r.goalField = !!q('#rf-goal');
 document.querySelector('[data-act=fast-edit]').click(); await w(300);
 r.editTitle = q('.sheet h2').textContent;
 q('.scrim [data-close]').click(); await w(300);
 return r;
 
-//#STEP insights
+//#STEP weight-water
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
-location.hash = '#/fast/insights'; await w(1200);
-const frames = await new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 < 500 ? requestAnimationFrame(f) : res(n); }; requestAnimationFrame(f); setTimeout(() => res(n), 900); });
-return { hidden: document.hidden, framesIn500ms: frames, pageOpacity: getComputedStyle(q('#main')).opacity, stats: [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' ')), bars: document.querySelectorAll('.chart .bar').length };
+location.hash = '#/fast/insights'; await w(700);
+const r = { oldInsightsLinkGoesTo: location.hash, tabs: [...document.querySelectorAll('.seg [role=tab]')].map((t) => t.textContent) };
+location.hash = '#/fast/log'; await w(900);
+r.headings = [...document.querySelectorAll('#main .h2')].map((h) => h.textContent);
+r.pageOpacity = getComputedStyle(q('#main')).opacity;
+r.errs = window.__errs;
+return r;
 
 //#STEP stages
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const r = { stages: [] };
 location.hash = '#/body'; await w(600);
 r.oldBodyLinkGoesTo = location.hash; r.tabs = document.querySelectorAll('#tabbar a').length;
-r.rowIcons = document.querySelectorAll('#main .stage-row .mark').length;
-q('#main .stage-row .mark').click(); await w(400);
+location.hash = '#/fast'; await w(500);
+r.ringIcons = document.querySelectorAll('#dial .mark').length;
+q('#dial .mark').click(); await w(500);
 for (let i = 0; i < 12; i++) {
-  r.stages.push(`${q('.stage-title h3').textContent} (${q('.stage-title .meta span').textContent})`);
-  const n = document.querySelectorAll('.sheet .btn[data-stage]')[1]; if (n.disabled) break; n.click(); await w(250);
+  r.stages.push(`${q('.stage-panel h3').textContent} (${q('.stage-panel .sp-meta').textContent}) hormones:${q('.stage-panel h4 + p').textContent.length}`);
+  const n = q('.stage-panel [data-sp=next]'); if (n.disabled) break; n.click(); await w(200);
 }
-r.sceneSvg = !!q('.sheet .scene svg');
-r.notice = q('.sheet .notice').textContent.trim();
-document.querySelectorAll('.sheet .stage-row .mark')[3].click(); await w(700);
+r.note = q('.stage-panel .sp-note').textContent.trim();
+// Tapping the icon of the open stage again closes the panel.
+document.querySelectorAll('#dial .mark')[9].click(); await w(500);
+r.closedByTappingAgain = !q('.stage-panel');
+document.querySelectorAll('#dial .mark')[3].click(); await w(600);
 return r;
 
 //#STEP breathe-home
@@ -194,38 +204,36 @@ r.reminders = [...document.querySelectorAll('.sheet [data-s=rem-edit] .t')].map(
 q('.scrim [data-close]').click(); await w(300);
 location.hash = '#/fast'; await w(500);
 q('[data-act=fast-start]').click(); await w(1200);
-r.fasting = q('.dial .state').textContent.trim(); r.stage = q('.stage-link .t').textContent;
-q('#dial .mark.next').click(); await w(500);
-r.sheet = q('.sheet h2').textContent; r.sheetStage = q('.stage-title h3').textContent; r.notice = q('.sheet .notice').textContent.trim();
+r.fasting = q('.readout .state').textContent.trim(); r.stage = q('.stage-link .t').textContent;
+q('#dial .mark.next').click(); await w(600);
+r.panelStage = q('.stage-panel h3').textContent; r.hormones = q('.stage-panel h4').textContent; r.note = q('.stage-panel .sp-note').textContent.trim();
 r.errors = window.__errs;
 return r;
 
 //#STEP three-day-fast
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const r = {};
-q('.scrim [data-close]').click(); await w(300);
-q('[data-act=plan-open]').click(); await w(400);
-r.longPlans = [...document.querySelectorAll('.sheet [data-plan]')].map((b) => b.dataset.plan);
-q('.sheet [data-plan="72h"]').click(); await w(300);
-q('.scrim [data-close]').click(); await w(400);
-r.planChip = q('[data-act=plan-open]').textContent.trim();
+q('.stage-panel [data-sp=close]').click(); await w(400);
 // Move the start back 60 hours. Earlier steps recorded fasts in that span, so this
 // writes the state directly and tells the app to re-read it, as another tab would.
 const st = JSON.parse(localStorage.getItem('vital:v1'));
 st.fasts = []; st.activeFast.start = Date.now() - 60 * 3600000;
 localStorage.setItem('vital:v1', JSON.stringify(st));
 window.dispatchEvent(new StorageEvent('storage', { key: 'vital:v1' })); await w(800);
-r.clock = q('#clock').textContent; r.goal = q('#goal').textContent; r.stage = q('.stage-link .t').textContent;
+r.clock = q('#clock').textContent; r.stage = q('.stage-link .t').textContent;
 const marks = [...document.querySelectorAll('#dial .mark')];
-r.ringIcons = marks.map((m) => m.className.replace('mark', '').trim());
-const box = q('#dial').getBoundingClientRect();
+r.ringIcons = marks.map((m) => m.className.replace('mark', '').trim()).join(',');
 const centres = marks.map((m) => { const b = m.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
 r.minIconDistance = Math.round(Math.min(...centres.slice(1).map((c, i) => Math.hypot(c[0] - centres[i][0], c[1] - centres[i][1]))));
 r.iconSize = Math.round(marks[0].getBoundingClientRect().width);
 // The white progress head should sit between the "now" icon and the end of the ring.
 const arc = q('#dial .ring-arc');
 r.ringProgress = (1 - arc.getAttribute('stroke-dashoffset') / arc.dataset.c).toFixed(3);
-r.expectedProgress = (7 / 8 + (1 / 8) * (12 / 24)).toFixed(3);
+r.expectedProgress = ((7 + 12 / 24) / 10).toFixed(3);
+// Ending shows the stage the fast reached.
+q('[data-act=fast-end]').click(); await w(500);
+r.endSheet = q('.sheet .ended').innerText.replace(/\n+/g, ' | ');
+q('.sheet [data-close]').click(); await w(400);
 r.errors = window.__errs;
 return r;
 

@@ -68,7 +68,9 @@ export function normalize(raw, now = Date.now()) {
   const a = raw.activeFast;
   if (obj(a) && num(a.start) && num(a.targetH)) {
     out.activeFast = { start: a.start, targetH: clampFastHours(a.targetH), planId: String(a.planId || 'custom'),
-      pausedAt: num(a.pausedAt) ? a.pausedAt : null, pausedMs: num(a.pausedMs) ? Math.max(0, a.pausedMs) : 0, goalNotified: a.goalNotified === true };
+      pausedAt: null, pausedMs: num(a.pausedMs) ? Math.max(0, a.pausedMs) : 0 };
+    // Pausing was removed in 1.3. A fast that was paused carries on from where it stopped.
+    if (num(a.pausedAt)) out.activeFast.pausedMs += Math.max(0, Date.now() - a.pausedAt);
   }
   if (num(raw.lastFastEnd)) out.lastFastEnd = raw.lastFastEnd;
 

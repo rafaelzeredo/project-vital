@@ -283,3 +283,67 @@ covers multi-day fasts.
 - A real multi-day fast: long durations were simulated by moving the start time.
 - History and insights charts with multi-day records were not examined by hand.
 
+## 7. Version 1.3.0 (16 December 2026)
+
+Owner feedback on 1.2: the stage pop-up said nothing about hormones and covered the
+whole screen; choosing a plan before fasting is unnecessary ("if you start the fast, it
+counts on the clock; if you stop, it shows which stage you stopped at"); the icons and
+colours looked childish; he asked for a simpler app, a defined visual theme, and a
+silhouette of a person seated in lotus position in the centre of the ring. A food
+section is planned for later and is not part of this version.
+
+### What changed
+
+- **No plans, no goals.** The plan picker, the plan step in onboarding, the goal on the
+  clock, pause and resume, the eating-window countdown and the goal notification are
+  gone. A fast starts, counts, and ends. Ending shows the duration and the stage
+  reached; so does each row of the history and the card for the last fast.
+  A fast left paused by an earlier version carries on from where it stopped. Old
+  records keep loading; their stored goal is ignored.
+- **The ring always shows all ten stages**, evenly spaced, around the seated figure,
+  which brightens as the fast goes on. The clock sits under the ring.
+- **Stage panel instead of a full-screen sheet.** A compact card over the lower part
+  of the screen (at most 42% of its height). The ring shrinks and stays whole above it;
+  tapping another icon switches stage, tapping the same one closes it. The animated
+  scenes were removed.
+- **Hormone explanations.** Each stage has a new paragraph in both languages naming
+  the hormones and signals involved (insulin, glucagon, ghrelin, cortisol,
+  noradrenaline, hormone-sensitive lipase, growth hormone and IGF-1, mTOR and AMPK,
+  T3, leptin) and what each does at that point.
+- **Fewer screens.** Fast has three sub-tabs (Timer, History, Log) instead of four:
+  Insights was removed and three figures moved into History. Today shows the fast,
+  breathing, water and the week.
+- **Theme.** Dark stone surfaces with a fine grain, bone-coloured type, one brass
+  accent for fasting and a pale sage for breathing. Stage icons are one colour:
+  outlined until reached, filled for the current stage. New app icon to match.
+  The figure, icons and palette were drawn for Vital; nothing was taken from the
+  reference app.
+
+### The hormone text
+
+Same standard as before: general textbook physiology, written for this app, no
+literature review, no citations, timing worded as approximate, and the autophagy stage
+says that what happens in people is not established. It has **not been reviewed by a
+clinician** and should be before the app is promoted.
+
+### Tests
+
+- `node --test tests/`: 27 tests, 27 pass. Plan, pause, eating-window and chart-series
+  tests were removed with the code; new checks cover the open-ended fast, the stage a
+  record reached, the ten evenly spaced icons, ring progress at each stage start, and
+  that every stage has a hormone explanation.
+- WebKit, 16 scripted steps, all passed with no script errors. They check that no plan,
+  pause or goal control exists, the figure is drawn, the panel is not full-screen
+  (0.42 of the height) and the ten icons stay visible above it, all ten stages have
+  hormone text, ending shows the stage reached, and a 60-hour fast shows "Ketosis
+  established" with ring progress 0.750 as calculated.
+- Chromium at phone size, by hand: timer running and idle, panel, end sheet, history,
+  Today, Breathe. No console errors.
+
+### Not tested in 1.3.0
+
+- A physical iPhone, as before; in particular how the grain texture and the panel look
+  on a real screen.
+- Upgrading an installed 1.2 with a fast in progress was checked only through the
+  data-normalising test, not on a device.
+

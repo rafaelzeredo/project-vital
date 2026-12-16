@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HOUR, MIN, dayKey, addDays, startOfDay, startOfWeek, monthGrid, toLocalInput, fromLocalInput, fmtHMS, fmtMS, fmtDur, fmtClock, fmtClockDay, fmtHours, fmtWhen } from '../js/lib/time.js';
 import * as F from '../js/lib/fasting.js';
-import { STAGES, stageAt, stageIndexAt, ringMarkers, ringSegments, ringFraction, TIMELINE_HOURS } from '../js/lib/stages.js';
+import { STAGES, stageAt, stageIndexAt, ringMarkers, ringSegments, ringFraction, journeyFraction, TIMELINE_HOURS } from '../js/lib/stages.js';
 import { breathAt, breathStats, milestones, cycleSeconds, estimateMs, INHALE_SHARE } from '../js/lib/breath.js';
 import { dueReminders, buildICS, reminderTitle, DEFAULT_REMINDERS } from '../js/lib/reminders.js';
 import { L, N, dec, setLang, getLang, detectLang } from '../js/lib/i18n.js';
@@ -30,7 +30,7 @@ test('datetime-local values round-trip in local time', () => {
 
 test('elapsed time is derived from timestamps and survives reloads', () => {
   const start = at(2026, 5, 1, 20);
-  const a = F.startFast(start, { id: '16:8', fastH: 16 });
+  const a = F.startFast(start);
   // "Reload" = serialise and parse; nothing else is kept.
   const reloaded = JSON.parse(JSON.stringify(a));
   assert.equal(F.elapsedMs(reloaded, start + 9 * HOUR + 1234), 9 * HOUR + 1234);
@@ -38,26 +38,19 @@ test('elapsed time is derived from timestamps and survives reloads', () => {
   assert.equal(F.elapsedMs(a, start - 5000), 0);
 });
 
-test('pause freezes the clock, resume excludes the paused span', () => {
+test('a fast is open-ended: it has no goal and ends when the user ends it', () => {
   const start = at(2026, 5, 1, 20);
-  let a = F.startFast(start, { id: '16:8', fastH: 16 });
-  a = F.pauseFast(a, start + 2 * HOUR);
-  assert.equal(F.elapsedMs(a, start + 5 * HOUR), 2 * HOUR);
-  assert.equal(F.pauseFast(a, start + 3 * HOUR).pausedAt, start + 2 * HOUR, 'pausing twice keeps the first pause');
-  a = F.resumeFast(a, start + 5 * HOUR);
-  assert.equal(a.pausedMs, 3 * HOUR);
-  assert.equal(F.elapsedMs(a, start + 6 * HOUR), 3 * HOUR);
-  assert.equal(F.goalTime(a, start + 6 * HOUR), start + 19 * HOUR);
-  const r = F.finishFast(F.pauseFast(a, start + 7 * HOUR), start + 8 * HOUR);
-  assert.equal(F.recordDuration(r), 4 * HOUR, 'finishing while paused does not count the pause');
-});
-
-test('finishing produces a record; goal check', () => {
-  const start = at(2026, 5, 1, 20);
-  const r = F.finishFast(F.startFast(start, { id: '16:8', fastH: 16 }), start + 16 * HOUR);
+  const a = F.startFast(start);
+  assert.equal(a.pausedAt, null);
+  assert.equal(F.elapsedMs(a, start + 100 * HOUR), 100 * HOUR, 'the clock keeps counting for as long as the fast runs');
+  const r = F.finishFast(a, start + 16 * HOUR);
   assert.equal(F.recordDuration(r), 16 * HOUR);
-  assert.ok(F.goalMet(r));
-  assert.ok(!F.goalMet({ ...r, end: r.end - 1 }));
+  assert.equal(stageAt(F.recordDuration(r) / HOUR).id, 'ketones', 'the record tells which stage the fast reached');
+  // A fast that an earlier version left paused carries on from where it stopped.
+  const before = Date.now();
+  const n = normalize({ activeFast: { start: before - 10 * HOUR, targetH: 16, pausedAt: before - 4 * HOUR, pausedMs: 0 } }).activeFast;
+  assert.equal(n.pausedAt, null);
+  assert.ok(Math.abs(F.elapsedMs(n, Date.now()) - 6 * HOUR) < 2000);
 });
 
 test('time validation for edited records', () => {
@@ -116,66 +109,31 @@ test('fasting streaks', () => {
   assert.deepEqual(F.fastStreaks([day(8), day(9), rec(at(2026, 6, 9, 16), at(2026, 6, 10, 8))], now), { current: 3, best: 3 });
   // A gap two days ago ends the current streak; best remembers the longer run.
   assert.deepEqual(F.fastStreaks([day(2), day(3), day(4), day(5), day(9)], now), { current: 1, best: 4 });
-  // Fasts that missed their goal do not count.
-  assert.deepEqual(F.fastStreaks([day(8), day(9, 10)], now), { current: 0, best: 1 });
+  // Every completed fast counts, whatever its length.
+  assert.deepEqual(F.fastStreaks([day(8), day(9, 10)], now), { current: 2, best: 2 });
   // Streaks cross month boundaries.
   const cross = [rec(at(2026, 5, 30, 4), at(2026, 5, 30, 20)), rec(at(2026, 5, 31, 4), at(2026, 5, 31, 20)), rec(at(2026, 6, 1, 4), at(2026, 6, 1, 20))];
   assert.equal(F.fastStreaks(cross, at(2026, 6, 1, 22)).current, 3);
 });
 
-test('series, summaries and consistency', () => {
-  const now = at(2026, 6, 10, 21);
+test('summaries', () => {
   const rs = [
-    rec(at(2026, 6, 9, 20), at(2026, 6, 10, 12)),          // 16 h, ends today
-    rec(at(2026, 6, 8, 20), at(2026, 6, 9, 10)),           // 14 h, misses goal
+    rec(at(2026, 6, 9, 20), at(2026, 6, 10, 12)),          // 16 h
+    rec(at(2026, 6, 8, 20), at(2026, 6, 9, 10)),           // 14 h
     rec(at(2026, 6, 3, 18), at(2026, 6, 4, 12), 18),       // 18 h
-    rec(at(2026, 4, 2, 20), at(2026, 4, 3, 12)),           // older
   ];
-  const d = F.dailySeries(rs, now);
-  assert.equal(d.length, 7);
-  assert.equal(d[6].key, dayKey(now));
-  assert.equal(d[6].hours, 16);
-  assert.equal(d[5].hours, 14);
-  assert.equal(d[5].goal, false);
-  assert.equal(d[0].hours, 18);
-  const w = F.weeklySeries(rs, now, 8, 1);
-  assert.equal(w.length, 8);
-  assert.equal(w[7].hours, 30);
-  assert.equal(w[6].hours, 18);
-  const m = F.monthlySeries(rs, now);
-  assert.equal(m.length, 6);
-  assert.equal(m[5].hours, 48);
-  assert.equal(m[3].hours, 16);
-  const [from, to] = F.rangeFor('daily', now);
-  const s = F.summary(F.inRange(rs, from, to));
+  const s = F.summary(rs);
   assert.equal(s.count, 3);
   assert.equal(s.totalH, 48);
   assert.equal(s.avgH, 16);
   assert.equal(s.longestH, 18);
   assert.equal(F.summary([]).avgH, 0);
-  const c = F.consistency(rs.slice(0, 3), now, 30);
-  assert.equal(c.span, 7, 'counts only days since the first record');
-  assert.equal(c.hit, 2);
 });
 
-test('eating window', () => {
-  const end = at(2026, 6, 10, 12);
-  const plan = { id: '16:8', fastH: 16 };
-  const open = F.eatingWindow(end, plan, end + 3 * HOUR);
-  assert.equal(open.open, true);
-  assert.equal(open.remaining, 5 * HOUR);
-  assert.equal(F.eatingWindow(end, plan, end + 9 * HOUR).open, false);
-  assert.equal(F.eatingWindow(end, plan, end + 30 * HOUR), null);
-  assert.equal(F.eatingWindow(null, plan, end), null);
-});
-
-test('plans and weight conversion', () => {
-  assert.equal(F.planLabel({ id: 'omad', fastH: 23 }), 'OMAD');
-  assert.equal(F.planLabel({ id: 'custom', fastH: 15.5 }), '15.5:8.5');
+test('weight conversion and hour limits', () => {
   assert.equal(F.clampFastHours(99), 99);
   assert.equal(F.clampFastHours(0), 1);
-  assert.equal(F.clampFastHours(13.3), 13.5);
-  assert.deepEqual(F.PRESETS.map((p) => p.fastH), [12, 14, 16, 18, 20, 23]);
+  assert.equal(F.clampFastHours(500), 168);
   assert.ok(Math.abs(F.toDisplayWeight(F.fromDisplayWeight(180, 'lb'), 'lb') - 180) < 1e-9);
   const t = F.weightTrend([{ ts: 2, kg: 79 }, { ts: 1, kg: 80 }]);
   assert.equal(t.change, -1);
@@ -193,7 +151,7 @@ test('fasting stages cover the whole timeline without gaps', () => {
   assert.equal(stageAt(40).id, 'cellular');
   assert.equal(stageAt(-2).id, 'fed');
   assert.equal(stageIndexAt(13), 3);
-  for (const s of STAGES) assert.ok(s.name && s.lead && s.points.length >= 3 && s.range && s.color);
+  for (const s of STAGES) assert.ok(s.name && s.lead && s.points.length >= 3 && s.range && s.more.length > 150, `${s.id} has its text and a hormone explanation`);
 });
 
 test('stage icons sit on the ring at their starting hour', () => {
@@ -242,16 +200,11 @@ test('multi-day fasts: stages, ring and plans up to seven days', () => {
   assert.equal(ringFraction(4, 16), 0.25);
   assert.equal(ringFraction(12, 24), 0.5);
   assert.ok(ringFraction(20, 16) > 1);
-  // Plans.
-  assert.deepEqual(F.LONG_PRESETS.map((p) => p.fastH), [36, 48, 72]);
-  assert.equal(F.planLabel({ id: '72h', fastH: 72 }), '72 h');
-  assert.equal(F.planLabel({ id: 'custom', fastH: 100 }), '100 h');
-  assert.equal(F.clampFastHours(72), 72);
-  assert.equal(F.clampFastHours(500), 168);
-  assert.equal(normalize({ settings: { plan: { id: '72h', fastH: 72 } } }).settings.plan.fastH, 72);
-  const a = F.startFast(0, { id: '72h', fastH: 72 });
-  assert.equal(F.goalTime(a, HOUR), 72 * HOUR);
-  assert.equal(F.eatingWindow(1000, { id: '72h', fastH: 72 }, 2000).open, false, 'no eating-window countdown after a multi-day plan');
+  // The fasting screen shows the whole journey: ten icons, evenly spaced.
+  const all = ringMarkers(TIMELINE_HOURS);
+  assert.deepEqual(all.map((m) => Math.round(m.angle * 1e6) / 1e6), [0, 36, 72, 108, 144, 180, 216, 252, 288, 324]);
+  for (const st of STAGES) assert.ok(Math.abs(journeyFraction(st.from) - STAGES.indexOf(st) / 10) < 1e-9, `the ring reaches the ${st.id} icon when that stage begins`);
+  assert.equal(journeyFraction(500), 1);
 });
 
 test('language: every text follows the chosen language', () => {
@@ -261,14 +214,14 @@ test('language: every text follows the chosen language', () => {
     assert.equal(N(1, 'fast', 'fasts', 'jejum', 'jejuns'), 'fast');
     assert.equal(N(2, 'fast', 'fasts', 'jejum', 'jejuns'), 'fasts');
     assert.equal(dec('15.5'), '15.5');
-    const en = { stage: STAGES[3].name, lead: STAGES[3].lead, point: STAGES[3].points[0], range: STAGES[3].range, note: F.PRESETS[0].note, rem: reminderTitle(DEFAULT_REMINDERS[0]), when: fmtWhen(Date.now()), hours: fmtHours(15.5) };
+    const en = { stage: STAGES[3].name, lead: STAGES[3].lead, point: STAGES[3].points[0], range: STAGES[3].range, note: STAGES[3].more, rem: reminderTitle(DEFAULT_REMINDERS[0]), when: fmtWhen(Date.now()), hours: fmtHours(15.5) };
     setLang('pt');
     assert.equal(getLang(), 'pt');
     assert.equal(L('Fast', 'Jejum'), 'Jejum');
     assert.equal(N(1, 'fast', 'fasts', 'jejum', 'jejuns'), 'jejum');
     assert.equal(N(0, 'fast', 'fasts', 'jejum', 'jejuns'), 'jejuns');
     assert.equal(dec('15.5'), '15,5');
-    const pt = { stage: STAGES[3].name, lead: STAGES[3].lead, point: STAGES[3].points[0], range: STAGES[3].range, note: F.PRESETS[0].note, rem: reminderTitle(DEFAULT_REMINDERS[0]), when: fmtWhen(Date.now()), hours: fmtHours(15.5) };
+    const pt = { stage: STAGES[3].name, lead: STAGES[3].lead, point: STAGES[3].points[0], range: STAGES[3].range, note: STAGES[3].more, rem: reminderTitle(DEFAULT_REMINDERS[0]), when: fmtWhen(Date.now()), hours: fmtHours(15.5) };
     for (const k of Object.keys(en)) assert.notEqual(pt[k], en[k], `${k} did not change language`);
     assert.equal(pt.rem, 'Comece seu jejum');
     assert.match(pt.when, /^Hoje/);

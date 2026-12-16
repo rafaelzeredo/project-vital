@@ -1,6 +1,6 @@
 // Offline shell. Network first (so updates arrive immediately when online),
 // falling back to the cached copy when the network is slow or unavailable.
-const CACHE = 'vital-v1.2.0';
+const CACHE = 'vital-v1.3.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/audio.js',

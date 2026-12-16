@@ -12,19 +12,16 @@ no paid tier. Everything you record stays in the browser on your device.
 ## What it does
 
 **Fasting**
-- Timer with start, pause, resume and end; the clock is always computed from stored
-  timestamps, so it is correct after a reload, a locked phone or a closed tab.
-- Plans 12:12, 14:10, 16:8, 18:6, 20:4 and OMAD; longer fasts of 36, 48 and 72 hours;
-  and a custom length from 1 hour to 7 days.
-- Eating-window countdown after a fast ends.
-- Circular and linear progress. The stages of a fast sit on the ring as icons at the
-  hour each one typically begins: filled once passed, glowing for the current one.
-  Tap an icon for an animated scene, the approximate time range, the clock time it
-  falls at in this fast, and a short explanation. There are ten stages, from the last meal to
-  day 7; a longer plan shows more of them on the ring. All can be browsed from there,
-  whether or not a fast is running.
-- History with a month calendar; add past fasts, correct start and end times, delete.
-- Insights by day, week and month: hours, average, total, longest, streaks, consistency.
+- An open timer: start it, and it counts until you end it. No plan or goal to set up.
+  The clock is always computed from stored timestamps, so it is correct after a
+  reload, a locked phone or a closed tab.
+- The ten stages of a fast, from the last meal to day 7, sit on the ring as icons
+  around a seated figure. The ring fills as the fast goes on; icons light up as each
+  stage is reached. Tap an icon for a compact panel with the approximate time range,
+  when it falls in this fast, what is happening and which hormones are involved.
+- Ending a fast shows how long it lasted and the stage it reached.
+- History with a month calendar, the stage each fast reached, average, longest and
+  days in a row; add past fasts, correct start and end times, delete.
 - Weight log (kg or lb) with a trend chart; water log with a daily goal.
 - Reminders: in-app while Vital is open, and a calendar file (.ics) with repeating
   alerts for when it is closed.
@@ -71,7 +68,7 @@ install first and then start using it. Use "Export backup" in Settings from time
 node --test tests/
 ```
 
-29 tests: 24 cover the time, fasting, stage, ring-icon, language, breathing, reminder
+27 tests: 22 cover the time, fasting, stage, ring-icon, language, breathing, reminder
 and data logic, and 5 guard hosting (the offline cache list matches the files, no
 absolute paths, the install tags are present). One of them fails if any screen text
 is written in only one language.
@@ -93,7 +90,7 @@ swift tests/webkit/harness.swift "http://localhost:4173/" tests/webkit/steps.js 
 | `js/lib/` | Pure logic with no DOM: i18n, time, fasting, stages, breath, reminders, data |
 | `js/store.js` | State in `localStorage` (`vital:v1`), import and export |
 | `js/audio.js` | Synthesised sound (Web Audio), voice and vibration |
-| `js/ui/` | Views: today, fast, stageview (ring icons and stage sheet), breathe, session, settings, onboarding |
+| `js/ui/` | Views: today, fast, stageview (ring icons, seated figure and stage panel), breathe, session, settings, onboarding |
 | `sw.js`, `manifest.webmanifest` | Offline cache and installability |
 
 Times are stored as UTC epoch milliseconds and shown in the device's current
@@ -131,9 +128,9 @@ is a deploy. `.nojekyll` turns off Jekyll processing.
 
 Vital is not medical advice and is not suitable for everyone. Do not fast without
 medical guidance if you are pregnant or breastfeeding, under 18, have or have had an
-eating disorder, or take glucose-lowering medication. The app can time fasts of up to 7 days
-but does not recommend them: fasts longer than 24 hours carry more risk and call for
-medical guidance. Never practise breath holds in or near water,
+eating disorder, or take glucose-lowering medication. The timer has no upper limit and the stages run to day 7,
+but the app does not recommend long fasts: fasts longer than 24 hours carry more risk
+and call for medical guidance. Never practise breath holds in or near water,
 while driving, or standing.
 
 Showing the stages of a fast around a timer ring, a "body status" tracker and

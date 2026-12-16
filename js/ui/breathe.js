@@ -108,7 +108,7 @@ function progressView(s, now) {
     </div>
     <section class="section"><div class="panel">
       <div class="spread" style="margin-bottom:8px"><div class="h3">${perSession}</div><div class="small muted">${L(`last ${recent.length}`, `últimas ${recent.length}`)}</div></div>
-      ${lineChart(recent.map((x, i) => ({ x: i, y: sessionBest(x) / 1000, label: fmtDay(x.end, { day: 'numeric', month: 'short' }) })), { color: '#6FD3C7', label: perSession, fmt: (v) => fmtMS(v * 1000) })}
+      ${lineChart(recent.map((x, i) => ({ x: i, y: sessionBest(x) / 1000, label: fmtDay(x.end, { day: 'numeric', month: 'short' }) })), { color: 'var(--accent)', label: perSession, fmt: (v) => fmtMS(v * 1000) })}
       <p class="small muted" style="margin-top:10px">${L(
     `${st.rounds} ${st.rounds === 1 ? 'hold' : 'holds'} recorded, ${fmtDur(st.totalMs)} of practice in total.`,
     `${st.rounds} ${st.rounds === 1 ? 'retenção registrada' : 'retenções registradas'}, ${fmtDur(st.totalMs)} de prática no total.`)}</p>

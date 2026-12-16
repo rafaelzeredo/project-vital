@@ -56,7 +56,7 @@ export const icon = (name, size = 22) =>
 // --- Progress ring -----------------------------------------------------------
 // `segments` paint the outer track in slices: [{ share, color }].
 let ringSeq = 0;
-export function ring({ progress = 0, colors = ['#F2C879', '#E0648F'], segments = [], width = 9, dim = false }) {
+export function ring({ progress = 0, colors = ['var(--accent-2)', 'var(--accent)'], segments = [], width = 9, dim = false }) {
   const id = `rg${ringSeq++}`;
   const R = 44, C = 2 * Math.PI * R, p = Math.min(1, Math.max(0, progress));
   let acc = 0;
@@ -72,7 +72,7 @@ export function ring({ progress = 0, colors = ['#F2C879', '#E0648F'], segments =
     <g transform="rotate(-90 50 50)">
       ${segs || `<circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(236,231,245,.09)" stroke-width="${width}"/>`}
       <circle class="ring-arc" cx="50" cy="50" r="${R}" fill="none" stroke="url(#${id})" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" data-c="${C}" ${p <= 0 ? 'opacity="0"' : ''}/>
-      <g class="ring-head" transform="rotate(${angle} 50 50)" ${p <= 0 || p >= 1 ? 'opacity="0"' : ''}><circle cx="${50 + R}" cy="50" r="${width * 0.34}" fill="#fff"/></g>
+      <g class="ring-head" transform="rotate(${angle} 50 50)" ${p <= 0 || p >= 1 ? 'opacity="0"' : ''}><circle cx="${50 + R}" cy="50" r="${width * 0.34}" fill="var(--moon)"/></g>
     </g></svg>`;
 }
 
@@ -91,7 +91,7 @@ export function setRing(svg, progress) {
 // --- Charts ------------------------------------------------------------------
 const fmt1 = (v) => dec((Math.round(v * 10) / 10).toString());
 
-export function barChart(series, { colors = ['#F2A65A', '#E0648F'], target = 0, unit = 'h', label = 'Chart' } = {}) {
+export function barChart(series, { colors = ['var(--accent-2)', 'var(--accent)'], target = 0, unit = 'h', label = 'Chart' } = {}) {
   const W = 320, H = 170, top = 18, bottom = 24, n = series.length;
   const max = Math.max(target, ...series.map((s) => s.value), 1) * 1.08;
   const slot = W / n, bw = Math.min(26, slot * 0.56), plot = H - top - bottom;
@@ -111,7 +111,7 @@ export function barChart(series, { colors = ['#F2A65A', '#E0648F'], target = 0, 
     ${line}${bars}</svg>`;
 }
 
-export function lineChart(points, { color = '#F2A65A', label = 'Chart', fmt = fmt1 } = {}) {
+export function lineChart(points, { color = 'var(--accent)', label = 'Chart', fmt = fmt1 } = {}) {
   const W = 320, H = 160, padX = 10, top = 22, bottom = 26;
   if (!points.length) return '';
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
