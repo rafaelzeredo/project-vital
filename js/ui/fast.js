@@ -1,6 +1,6 @@
 import * as store from '../store.js';
 import { $, act, icon, ring, setRing, esc, toast, sheet, confirmSheet, seg, barChart, lineChart, stepper, steps, headTools } from './kit.js';
-import { HOUR, dayKey, addDays, addMonths, startOfDay, monthGrid, weekdayLabels, parseDayKey, fmtHMS, fmtDur, fmtClockDay, fmtWhen, fmtWhenLower, fmtDay, fmtMonthYear, fmtHours, toLocalInput, fromLocalInput } from '../lib/time.js';
+import { HOUR, dayKey, addDays, addMonths, startOfDay, monthGrid, weekdayLabels, parseDayKey, fmtHMS, fmtDur, fmtClock, fmtClockDay, fmtWhen, fmtWhenLower, fmtDay, fmtMonthYear, fmtHours, toLocalInput, fromLocalInput } from '../lib/time.js';
 import * as F from '../lib/fasting.js';
 import { STAGES, stageAt, stageIndexAt, journeyFraction } from '../lib/stages.js';
 import { L, N, dec, cap, locale } from '../lib/i18n.js';
@@ -75,7 +75,7 @@ function recordRow(r, now) {
   const st = reached(r);
   return `<button class="row" data-act="fast-edit" data-id="${esc(r.id)}">
     <span class="mark past small">${stageIcon(st, 15)}</span>
-    <span class="grow"><span class="t num">${fmtDur(F.recordDuration(r))}</span><div class="d">${esc(fmtWhen(r.start, now))} ${L('to', 'até')} ${esc(fmtWhenLower(r.end, now))}</div><div class="d">${esc(st.name)}</div></span>
+    <span class="grow"><span class="t num">${fmtDur(F.recordDuration(r))}</span><div class="d">${esc(fmtWhen(r.start, now))} ${L('to', 'até')} ${esc(dayKey(r.start) === dayKey(r.end) ? fmtClock(r.end) : fmtWhenLower(r.end, now))}</div><div class="d">${esc(st.name)}</div></span>
     ${icon('right', 16)}</button>`;
 }
 
@@ -154,8 +154,8 @@ function logView(s, now) {
         <div class="spread" style="margin-bottom:8px"><div class="h3">${L('Litres per day', 'Litros por dia')}</div><div class="small muted">${last7}</div></div>
         ${barChart(waterSeries, { target: s.settings.waterGoalMl / 1000, unit: 'l', label: `${L('Water', 'Água')}, ${last7}` })}
         <hr class="rule">
-        <div class="spread"><div><div class="h3">${L('Daily goal', 'Meta diária')}</div><div class="small muted">${L('Adjust to what suits you', 'Ajuste como preferir')}</div></div>${stepper('water-goal', `${s.settings.waterGoalMl} ml`)}</div>
-        <div class="spread" style="margin-top:14px"><div><div class="h3">${L('Glass size', 'Tamanho do copo')}</div></div>${stepper('glass', `${s.settings.glassMl} ml`)}</div>
+        <div class="spread"><div class="h3">${L('Daily goal', 'Meta diária')}</div>${stepper('water-goal', `${s.settings.waterGoalMl} ml`)}</div>
+        <div class="spread" style="margin-top:14px"><div class="h3">${L('Glass size', 'Tamanho do copo')}</div>${stepper('glass', `${s.settings.glassMl} ml`)}</div>
       </div>
     </section>`;
 }

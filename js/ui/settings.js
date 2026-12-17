@@ -7,7 +7,7 @@ import { L, N, LANGS, getLang, locale } from '../lib/i18n.js';
 import { notificationState, askNotifications, notify } from './remind.js';
 import { safetyPoints } from './session.js';
 
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.3.1';
 
 export const fastingCautions = () => [
   L('You are pregnant, trying to conceive, or breastfeeding.', 'Você está grávida, tentando engravidar ou amamentando.'),

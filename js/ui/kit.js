@@ -70,7 +70,7 @@ export function ring({ progress = 0, colors = ['var(--accent-2)', 'var(--accent)
   return `<svg viewBox="0 0 100 100" role="img" aria-label="${L('Progress', 'Progresso')} ${Math.round(p * 100)}%">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs>
     <g transform="rotate(-90 50 50)">
-      ${segs || `<circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(236,231,245,.09)" stroke-width="${width}"/>`}
+      ${segs || `<circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(236,231,220,.09)" stroke-width="${width}"/>`}
       <circle class="ring-arc" cx="50" cy="50" r="${R}" fill="none" stroke="url(#${id})" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" data-c="${C}" ${p <= 0 ? 'opacity="0"' : ''}/>
       <g class="ring-head" transform="rotate(${angle} 50 50)" ${p <= 0 || p >= 1 ? 'opacity="0"' : ''}><circle cx="${50 + R}" cy="50" r="${width * 0.34}" fill="var(--moon)"/></g>
     </g></svg>`;
@@ -102,10 +102,10 @@ export function barChart(series, { colors = ['var(--accent-2)', 'var(--accent)']
     const h = Math.max(s.value > 0 ? 3 : 0, (s.value / max) * plot);
     return `${s.value > 0
       ? `<rect class="bar" style="animation-delay:${i * 40}ms" x="${x}" y="${top + plot - h}" width="${bw}" height="${h}" rx="${Math.min(bw / 2, 7)}" fill="url(#${id})" opacity="${s.dim ? 0.5 : 1}"/><text class="val" x="${x + bw / 2}" y="${top + plot - h - 6}" text-anchor="middle">${fmt1(s.value)}</text>`
-      : `<rect x="${x}" y="${top + plot - 3}" width="${bw}" height="3" rx="1.5" fill="rgba(236,231,245,.1)"/>`}
+      : `<rect x="${x}" y="${top + plot - 3}" width="${bw}" height="3" rx="1.5" fill="rgba(236,231,220,.1)"/>`}
       <text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(s.label)}</text>`;
   }).join('');
-  const line = target > 0 ? `<line x1="0" x2="${W}" y1="${y(target)}" y2="${y(target)}" stroke="rgba(236,231,245,.3)" stroke-dasharray="3 5"/><text x="0" y="${y(target) - 5}">${L('goal', 'meta')} ${fmt1(target)} ${unit}</text>` : '';
+  const line = target > 0 ? `<line x1="0" x2="${W}" y1="${y(target)}" y2="${y(target)}" stroke="rgba(236,231,220,.3)" stroke-dasharray="3 5"/><text x="0" y="${y(target) - 5}">${L('goal', 'meta')} ${fmt1(target)} ${unit}</text>` : '';
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
     <defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[0]}"/></linearGradient></defs>
     ${line}${bars}</svg>`;
@@ -127,7 +127,7 @@ export function lineChart(points, { color = 'var(--accent)', label = 'Chart', fm
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".3"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
     ${pts.length > 1 ? `<path d="${d} L${last[0]} ${H - bottom} L${pts[0][0]} ${H - bottom} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
-    ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 4.5 : 2.5}" fill="${i === pts.length - 1 ? '#fff' : color}"/>`).join('')}
+    ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 4.5 : 2.5}" fill="${i === pts.length - 1 ? 'var(--moon)' : color}"/>`).join('')}
     <text class="val" x="${Math.min(W - 4, Math.max(18, last[0]))}" y="${last[1] - 10}" text-anchor="${last[0] > W - 40 ? 'end' : 'middle'}">${fmt(points[points.length - 1].y)}</text>
     <text x="0" y="${H - 6}">${esc(points[0].label || '')}</text>
     ${points.length > 1 ? `<text x="${W}" y="${H - 6}" text-anchor="end">${esc(points[points.length - 1].label || '')}</text>` : ''}
