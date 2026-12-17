@@ -424,6 +424,14 @@ All of it lives in `js/lib/food.js`, `js/ui/food.js` and one block of `css/app.c
 - Chromium at phone size, by hand: the section on Today and the three tabs in
   Portuguese. No console errors.
 
+### The live site
+
+Pushed `dee3da4..dd669ac` on 17 December 2026. GitHub Pages reported `built dd669ac`.
+The 29 files of the app (the 28 in the offline list and `sw.js`) were downloaded from
+https://rafaelzeredo.github.io/project-vital/ and are identical to the repository by
+SHA-256. The 17 WebKit steps were run again against the live address: all passed with
+no script errors, and the live `sw.js` reports `vital-v1.4.0`.
+
 ### Not tested in 1.4.0
 
 - A physical iPhone, as before.
