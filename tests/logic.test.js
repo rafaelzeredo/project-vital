@@ -8,6 +8,7 @@ import { dueReminders, buildICS, reminderTitle, DEFAULT_REMINDERS } from '../js/
 import { L, N, dec, setLang, getLang, detectLang } from '../js/lib/i18n.js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defaults, normalize, parseImport } from '../js/lib/data.js';
+import { plate, carbGroups, avoidGroups, foodCautions, NET_CARBS } from '../js/lib/food.js';
 
 const at = (y, m, d, h = 0, mi = 0) => new Date(y, m - 1, d, h, mi).getTime();
 const rec = (start, end, targetH = 16, extra = {}) => ({ id: `r${start}`, start, end, pausedMs: 0, targetH, planId: '16:8', ...extra });
@@ -366,4 +367,46 @@ test('clock times name the day only when it is not today', () => {
   const next = new Date(2026, 11, 3, 5, 9).getTime();
   assert.equal(fmtClockDay(later, now), fmtClock(later));
   assert.equal(fmtClockDay(next, now), `tomorrow, ${fmtClock(next)}`);
+});
+
+test('food: the plate is half vegetables, a quarter protein and a quarter fat', () => {
+  const p = plate();
+  assert.deepEqual(p.map((x) => [x.id, x.share]), [['veg', 0.5], ['protein', 0.25], ['fat', 0.25]]);
+  assert.equal(p.reduce((a, x) => a + x.share, 0), 1);
+  assert.deepEqual(p.map((x) => x.fraction), ['½', '¼', '¼']);
+  assert.ok(NET_CARBS.min === 20 && NET_CARBS.max === 50);
+});
+
+test('food: every group has a symbol, a name and foods in both languages', () => {
+  const ui = readFileSync(new URL('../js/ui/food.js', import.meta.url), 'utf8');
+  const snapshot = () => ({ plate: plate(), carbs: carbGroups(), avoid: avoidGroups(), cautions: foodCautions() });
+  try {
+    setLang('en');
+    const en = snapshot();
+    setLang('pt');
+    const pt = snapshot();
+    assert.equal(en.carbs.length, 6);
+    assert.equal(en.avoid.length, 6);
+    for (const key of ['carbs', 'avoid']) {
+      en[key].forEach((g, i) => {
+        assert.ok(g.items.length >= 4, `${g.id} lists too few foods`);
+        assert.equal(pt[key][i].items.length, g.items.length);
+        assert.notEqual(pt[key][i].name, g.name, `${g.id} has no Portuguese name`);
+        assert.ok(g.items.every((x) => x && !x.includes(',')), `${g.id}: a food name is empty or contains a comma`);
+        assert.ok(new RegExp(`\\b${g.icon}: '<`).test(ui), `${g.id}: symbol ${g.icon} is not drawn`);
+      });
+    }
+    en.plate.forEach((x, i) => { assert.notEqual(pt.plate[i].text, x.text); assert.ok(new RegExp(`\\b${x.icon}: '<`).test(ui)); });
+    en.cautions.forEach((c, i) => assert.notEqual(pt.cautions[i], c));
+    // No food sits on both lists.
+    const allowed = new Set(en.carbs.flatMap((g) => g.items));
+    for (const x of en.avoid.flatMap((g) => g.items)) assert.ok(!allowed.has(x), `${x} is both allowed and avoided`);
+    // Carbohydrate groups carry an amount, from "freely" to a few spoons.
+    assert.ok(en.carbs.every((g) => g.amount));
+  } finally { setLang('en'); }
+});
+
+test('food: the app names no person or brand as the source of its food lists', () => {
+  const files = ['index.html', 'README.md', 'docs/RESEARCH.md', 'css/app.css', ...['js', 'js/lib', 'js/ui'].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`))];
+  for (const f of files) assert.ok(!/\bberg\b/i.test(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')), `${f} names the author of the food list`);
 });

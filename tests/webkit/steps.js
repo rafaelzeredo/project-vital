@@ -24,6 +24,37 @@ const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTi
 q('[data-ob=next]').click(); await w(400);
 return { onboardGone: !q('.onboard'), greeting: q('.head h1').textContent, tabs: [...document.querySelectorAll('#tabbar a')].map((a) => a.textContent.trim()), errs: window.__errs };
 
+//#STEP food
+const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const r = {};
+q('#food').scrollIntoView({ block: 'center' }); await w(300);
+r.heading = q('#food h2').textContent;
+r.plateParts = [...document.querySelectorAll('#food .parts span')].map((e) => e.textContent);
+// The plate drawing: the vegetable wedge is half of the circle, the other two a quarter each.
+const area = (sel) => { const b = q(sel).getBBox(); return Math.round(b.width) + 'x' + Math.round(b.height); };
+r.wedges = { veg: area('#food .p-veg'), protein: area('#food .p-protein'), fat: area('#food .p-fat') };
+r.rows = [...document.querySelectorAll('#food .row .t')].map((e) => e.textContent);
+q('#food [data-tab=carbs]').click(); await w(500);
+r.sheetTitle = q('.sheet h2').textContent;
+r.tabOpen = q('.sheet [aria-selected=true]').textContent;
+r.carbGroups = [...document.querySelectorAll('.sheet .fgroup')].map((g) => g.querySelector('.t').textContent + ' (' + g.querySelector('.fg-amt').textContent + '): ' + g.querySelector('.fg-items').textContent.split(', ').length);
+r.symbolsDrawn = [...document.querySelectorAll('.sheet .fgroup .badge svg')].every((s) => s.children.length > 0 && s.getBoundingClientRect().width >= 20);
+q('.sheet [data-food-tab=avoid]').click(); await w(300);
+r.avoidGroups = [...document.querySelectorAll('.sheet .fgroup .t')].map((e) => e.textContent);
+r.avoidFirst = q('.sheet .fg-items').textContent;
+q('.sheet [data-food-tab=plate]').click(); await w(300);
+r.plateTab = [...document.querySelectorAll('.sheet .fgroup')].map((g) => g.querySelector('.fg-amt').textContent + ' ' + g.querySelector('.t').textContent);
+r.note = q('.sheet .sp-note').textContent.trim().slice(0, 44);
+r.namesAuthor = /berg/i.test(document.body.innerText);
+window.__shot = 'food';
+q('.sheet .sp-note [data-act=health-info]').click(); await w(500);
+r.healthGroups = [...document.querySelectorAll('.scrim:last-of-type .group > .h3')].map((e) => e.textContent);
+document.querySelectorAll('.scrim [data-close]').forEach((b) => b.click()); await w(500);
+r.sheetsClosed = !q('.scrim');
+window.scrollTo(0, 0); await w(200);
+r.errors = window.__errs;
+return r;
+
 //#STEP fast-running
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const pad = (n) => String(n).padStart(2, '0');

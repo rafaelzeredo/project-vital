@@ -347,3 +347,86 @@ clinician** and should be before the app is promoted.
 - Upgrading an installed 1.2 with a fast in progress was checked only through the
   data-normalising test, not on a device.
 
+## 8. Versions 1.3.1 and 1.4.0 (17 December 2026)
+
+The owner asked for a nutrition part in Today: things to avoid, the allowed
+carbohydrates from a published food list he likes, a minimal "healthy keto" guide with a
+short description of the plate (half salad and vegetables, a quarter protein, a quarter
+fat), symbols for the foods, and general improvement of the app. He asked that the
+author of that list is not named, and that the change can be undone.
+
+### 1.3.1, small fixes (commit of its own)
+
+- Leftovers of the old colour scheme replaced (ring track, chart lines, sheet backdrop,
+  the destructive button).
+- Stepper values such as "2000 ml" no longer break over two lines; two unused style
+  blocks removed.
+- A history row shows the day once when a fast starts and ends on the same day.
+
+### 1.4.0, the Food section (commit of its own)
+
+- **Where.** One section on Today, between water and the week: a drawing of the plate
+  with its three parts, and two rows, "Allowed carbohydrates" and "What to avoid". All
+  three open one sheet with three tabs (Plate, Carbohydrates, Avoid).
+- **Plate.** Half salad and vegetables (about 7 to 10 cups over a day), a quarter
+  protein (about a palm, 85 to 170 g a meal), a quarter natural fat.
+- **Allowed carbohydrates**, six groups from the freest to the most limited: leafy
+  greens, vegetables, sweeter vegetables, berries, nuts and seeds, fermented
+  foods and extras. A usual range of 20 to 50 g of net carbohydrate a day is stated.
+- **What to avoid**, six groups: sugar and sweets, grains and flour, starchy vegetables,
+  most fruit, sweet drinks and alcohol, refined oils and packaged food.
+- **Symbols.** Fourteen line symbols drawn for Vital, one per group and per plate part,
+  in the same single-colour style as the stage icons.
+- **Health.** The sheet carries the one-line notice, and "Health and safety" has a new
+  Food group: medication for diabetes or blood pressure, pregnancy and breastfeeding,
+  under 18, kidney, liver, pancreas or gallbladder disease, eating disorders.
+- Nothing is logged or counted; the section is reading matter.
+
+### Where the food content comes from
+
+The amounts (cups of vegetables, protein per meal, net carbohydrate range) and the
+foods come from one published food list for a vegetable-heavy ketogenic diet and its
+beginner guide, read on the web on 17 December 2026. The author is deliberately not
+named, at the owner's request. Food names and amounts are facts; the selection, the
+grouping, the wording and the symbols are ours, and the list was shortened (about 50 of
+its roughly 200 foods).
+
+Departures from that list, decided here:
+
+- Carrot is in "sweeter vegetables, smaller amounts". The source lists it both as
+  approved and as starchy.
+- "Cassava and tapioca" was added to starchy vegetables because the app is used in
+  Brazil; the source does not name it. The examples under "Most fruit" (banana, grapes,
+  mango, orange, pineapple, dried fruit) are ours too: the source says only "most fruit".
+- Beans and other legumes are on neither list. The source allows only hummus and
+  sprouted beans and does not rule on ordinary beans.
+- The app describes the foods as "left out" of this way of eating and makes no claim
+  that any of them is harmful.
+
+This is a description of one way of eating, not a recommendation, and it has **not been
+reviewed by a dietitian or doctor**.
+
+### Undoing it
+
+The Food section is one commit. `git revert <that commit>` removes it and leaves 1.3.1.
+All of it lives in `js/lib/food.js`, `js/ui/food.js` and one block of `css/app.css`;
+`today.js` and `settings.js` each have one import and one line.
+
+### Tests
+
+- `node --test tests/`: 30 tests, 30 pass. Three are new: the plate shares; every food
+  group has a drawn symbol, a name and foods in both languages, and no food is on both
+  lists; no file in the app names the author of the list.
+- WebKit, 17 scripted steps (one new, "food"), all passed with no script errors. The
+  new step checks the plate drawing (the vegetable wedge measures 47 x 94 units, the
+  other two 47 x 47), the six groups and their amounts on each tab, that every symbol is
+  drawn, the notice, and that the Food group appears in "Health and safety".
+- Chromium at phone size, by hand: the section on Today and the three tabs in
+  Portuguese. No console errors.
+
+### Not tested in 1.4.0
+
+- A physical iPhone, as before.
+- The food content was not reviewed by a dietitian. The Portuguese food names were not
+  reviewed by a second person.
+

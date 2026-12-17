@@ -4,10 +4,11 @@ import { newId } from '../lib/fasting.js';
 import { buildICS, validTime, reminderTitle } from '../lib/reminders.js';
 import { dayKey, fmtClock } from '../lib/time.js';
 import { L, N, LANGS, getLang, locale } from '../lib/i18n.js';
+import { foodCautions } from '../lib/food.js';
 import { notificationState, askNotifications, notify } from './remind.js';
 import { safetyPoints } from './session.js';
 
-export const APP_VERSION = '1.3.1';
+export const APP_VERSION = '1.4.0';
 
 export const fastingCautions = () => [
   L('You are pregnant, trying to conceive, or breastfeeding.', 'Você está grávida, tentando engravidar ou amamentando.'),
@@ -25,7 +26,9 @@ export function openHealthInfo() {
         <p class="muted" style="margin-top:14px">${L('Stop a fast and eat if you feel faint, confused, unusually weak or unwell. Drink water freely.', 'Interrompa o jejum e coma se sentir fraqueza, confusão, tontura ou mal-estar. Beba água à vontade.')}</p>
         <p class="muted" style="margin-top:10px">${L('Fasts longer than 24 hours carry more risk, including mineral loss and problems when eating again. Do them only with medical guidance.', 'Jejuns de mais de 24 horas têm mais risco, incluindo perda de minerais e problemas ao voltar a comer. Faça só com orientação médica.')}</p></div>
       <div class="group"><div class="h3">${L('Breathing practice', 'Prática de respiração')}</div>
-        <ul class="checks">${safetyPoints().map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>`,
+        <ul class="checks">${safetyPoints().map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>
+      <div class="group"><div class="h3">${L('Food', 'Alimentação')}</div>
+        <ul class="checks">${foodCautions().map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>`,
   });
 }
 act('health-info', () => openHealthInfo());

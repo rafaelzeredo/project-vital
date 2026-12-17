@@ -8,6 +8,7 @@ import { L, N, locale } from '../lib/i18n.js';
 import { startSession } from './session.js';
 import { startFastNow, addWater } from './fast.js';
 import { stageIcon } from './stageview.js';
+import { foodSection } from './food.js';
 
 let root = null;
 let lastStage = -1;
@@ -99,6 +100,8 @@ function render(el) {
         <span class="grow"><span class="t">${L('Water', 'Água')}</span><div class="d num">${waterMl} ${L('of', 'de')} ${s.settings.waterGoalMl} ml</div></span>
         <button class="btn ghost small" data-act="today-water" aria-label="${L('Add a glass of water', 'Adicionar um copo de água')}">${icon('plus', 16)} ${s.settings.glassMl} ml</button></div>
     </div>
+
+    ${foodSection()}
 
     <section class="section">
       <h2 class="h2">${L('This week', 'Esta semana')}</h2>

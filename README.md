@@ -1,8 +1,8 @@
 # Vital
 
 A private, local-first wellness app for iPhone: an intermittent fasting timer with
-the stages of a fast shown on its ring, and guided breathwork with breath holds and
-optional meditation. In English and Portuguese.
+the stages of a fast shown on its ring, guided breathwork with breath holds and
+optional meditation, and a short food guide. In English and Portuguese.
 
 **Live: https://rafaelzeredo.github.io/project-vital/**
 
@@ -33,6 +33,13 @@ no paid tier. Everything you record stays in the browser on your device.
 - Optional closing meditation with synthesised ambient sound (drone, tide, bowls).
 - Guidance by sound, voice, vibration and visuals, each switchable.
 - History, round-by-round detail, personal bests, streaks and milestones.
+
+**Food**
+- A short guide on the Today page to a low-carbohydrate way of eating built on
+  vegetables: a drawing of the plate (half salad and vegetables, a quarter protein, a
+  quarter natural fat), the carbohydrates that fit, grouped from "freely" to "a few
+  spoons", and what is left out. Each group has its own symbol.
+- It is reading matter only. Nothing is logged, counted or scored.
 
 **Everywhere**
 - English and Portuguese: the EN | PT button at the top of every page (and in
@@ -68,13 +75,13 @@ install first and then start using it. Use "Export backup" in Settings from time
 node --test tests/
 ```
 
-27 tests: 22 cover the time, fasting, stage, ring-icon, language, breathing, reminder
-and data logic, and 5 guard hosting (the offline cache list matches the files, no
+30 tests: 25 cover the time, fasting, stage, ring-icon, language, breathing, reminder,
+food and data logic, and 5 guard hosting (the offline cache list matches the files, no
 absolute paths, the install tags are present). One of them fails if any screen text
 is written in only one language.
 
 `tests/webkit/` holds a small Swift harness that drives the app in the system
-WebKit engine (the engine Safari uses) at an iPhone-sized viewport, runs 16
+WebKit engine (the engine Safari uses) at an iPhone-sized viewport, runs 17
 scripted steps and saves a screenshot of each. macOS only; it opens a small window
 at the right edge of the screen while it runs.
 
@@ -87,10 +94,10 @@ swift tests/webkit/harness.swift "http://localhost:4173/" tests/webkit/steps.js 
 | Path | Role |
 |---|---|
 | `index.html`, `css/app.css` | Shell and the whole design system |
-| `js/lib/` | Pure logic with no DOM: i18n, time, fasting, stages, breath, reminders, data |
+| `js/lib/` | Pure logic with no DOM: i18n, time, fasting, stages, breath, reminders, data, food |
 | `js/store.js` | State in `localStorage` (`vital:v1`), import and export |
 | `js/audio.js` | Synthesised sound (Web Audio), voice and vibration |
-| `js/ui/` | Views: today, fast, stageview (ring icons, seated figure and stage panel), breathe, session, settings, onboarding |
+| `js/ui/` | Views: today, fast, stageview (ring icons, seated figure and stage panel), food, breathe, session, settings, onboarding |
 | `sw.js`, `manifest.webmanifest` | Offline cache and installability |
 
 Times are stored as UTC epoch milliseconds and shown in the device's current
@@ -131,7 +138,9 @@ medical guidance if you are pregnant or breastfeeding, under 18, have or have ha
 eating disorder, or take glucose-lowering medication. The timer has no upper limit and the stages run to day 7,
 but the app does not recommend long fasts: fasts longer than 24 hours carry more risk
 and call for medical guidance. Never practise breath holds in or near water,
-while driving, or standing.
+while driving, or standing. Eating very little carbohydrate is not suitable for
+everyone either: anyone on medication for diabetes or blood pressure should speak to
+their doctor first, because doses often need to change.
 
 Showing the stages of a fast around a timer ring, a "body status" tracker and
 round-based breathing are ideas common to many apps. All text, artwork, icons, sounds and interface design here
