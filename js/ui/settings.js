@@ -8,7 +8,7 @@ import { foodCautions } from '../lib/food.js';
 import { notificationState, askNotifications, notify } from './remind.js';
 import { safetyPoints } from './session.js';
 
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.4.1';
 
 export const fastingCautions = () => [
   L('You are pregnant, trying to conceive, or breastfeeding.', 'Você está grávida, tentando engravidar ou amamentando.'),

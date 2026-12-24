@@ -43,7 +43,7 @@ function timerView(s, now) {
       <div class="readout">
         <div class="state"><i class="dot pulse-dot"></i>${L('Fasting', 'Em jejum')}</div>
         <div class="clock num" id="clock">${fmtHMS(el)}</div>
-        <button class="since" data-act="fast-edit-start" aria-label="${L('Change start time', 'Alterar início')}">${L('since', 'desde')} ${esc(fmtWhenLower(a.start, now))} ${icon('edit', 13)}</button>
+        <button class="since" data-act="fast-edit-start" aria-label="${L('Change start time', 'Alterar início')}">${L('since', 'desde')} ${esc(fmtWhenLower(a.start, now))} <b>${L('Edit', 'Editar')}</b>${icon('edit', 13)}</button>
       </div>
       <button class="stage-link" data-act="stage-open" data-i="${STAGES.indexOf(st)}">
         <span class="mark now">${stageIcon(st, 16)}</span>
@@ -233,7 +233,7 @@ act('fast-edit-start', () => {
   if (!a) return;
   sheet({
     title: L('When did you start?', 'Quando você começou?'),
-    body: `<label class="field"><span>${L('Start of this fast', 'Início deste jejum')}</span><input class="input" type="datetime-local" id="es-in" value="${toLocalInput(a.start)}" max="${toLocalInput(Date.now())}"></label>
+    body: `<label class="field"><span>${L('Set the day and time of your last meal', 'Marque o dia e a hora da sua última refeição')}</span><input class="input" type="datetime-local" id="es-in" value="${toLocalInput(a.start)}" max="${toLocalInput(Date.now())}"></label>
       <div class="error" id="es-err" role="alert"></div>
       <button class="btn wide" id="es-save">${L('Save start time', 'Salvar início')}</button>`,
     onMount: (el, close) => $('#es-save', el).addEventListener('click', () => {

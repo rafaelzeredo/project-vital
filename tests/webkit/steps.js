@@ -63,7 +63,7 @@ const r = {};
 q('[data-act=today-start-fast]').click(); await w(1300);
 r.hash = location.hash; r.clock1 = q('#clock').textContent;
 q('[data-act=fast-edit-start]').click(); await w(300);
-r.inputType = q('#es-in').type;
+r.inputType = q('#es-in').type; r.editLabel = q('.readout .since b').textContent;
 q('#es-in').value = li(Date.now() - 13.5 * 3600000);
 q('#es-save').click(); await w(700);
 r.clock2 = q('#clock').textContent; r.stage = q('.stage-link .t').textContent;
@@ -180,6 +180,8 @@ r.scales = []; for (let i = 0; i < 6; i++) { await w(300); r.scales.push(Number(
 r.playerOpacity = getComputedStyle(q('.player')).opacity;
 const A = await import('./js/audio.js');
 r.audioState = A.audioState();
+r.appHiddenBehind = getComputedStyle(q('#app')).visibility === 'hidden' && getComputedStyle(q('#tabbar')).visibility === 'hidden';
+r.bottomIsPlayer = !!document.elementFromPoint(innerWidth / 2, innerHeight - 2)?.closest('.player');
 return r;
 
 //#STEP session-hold
@@ -207,7 +209,7 @@ return r;
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
 q('[data-p=close]').click(); await w(300);
 location.hash = '#/breathe/progress'; await w(600);
-return { stats: [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' ')), milestones: document.querySelectorAll('.mile').length, done: document.querySelectorAll('.mile.done').length };
+return { appBack: !q('.player') && getComputedStyle(q('#app')).visibility === 'visible', stats: [...document.querySelectorAll('.stat')].map((e) => e.innerText.replace(/\n/g, ' ')), milestones: document.querySelectorAll('.mile').length, done: document.querySelectorAll('.mile.done').length };
 
 //#STEP settings
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));

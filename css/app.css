@@ -294,7 +294,8 @@ body.stage-open .dial { width: min(62%, 24dvh); }
 .readout .state { font-size: 14.5px; color: var(--mist); display: inline-flex; align-items: center; gap: 8px; }
 .readout .clock { font: 300 clamp(50px, 16vw, 64px)/1 var(--serif); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 6px; }
 .readout .clock.idle { color: var(--haze); }
-.readout .since { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 6px 10px; font-size: 14.5px; color: var(--mist); }
+.readout .since { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 10px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(236, 231, 220, 0.06); font-size: 14.5px; color: var(--mist); }
+.readout .since b { font-weight: 600; color: var(--accent); }
 .ended { text-align: center; }
 .ended .clock { font: 300 44px/1.1 var(--serif); font-variant-numeric: tabular-nums; margin-bottom: 16px; }
 
@@ -419,6 +420,11 @@ button.mark:active { transform: scale(0.92); }
 .setting.col .seg, .setting.col input[type="range"] { margin: 10px 0 0; }
 
 /* Session player */
+/* The app behind is hidden, and the player's colour carries on below its own edge:
+   on an iPhone a fixed layer can stop short of the bottom of the screen. */
+html.in-session, html.in-session body { overflow: hidden; }
+html.in-session #app, html.in-session .tabbar, html.in-session .glow { visibility: hidden; }
+.player::before { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 160px; background: var(--night); }
 .player { position: fixed; inset: 0; z-index: 50; background: radial-gradient(110% 70% at 50% 44%, color-mix(in srgb, var(--tide) 15%, var(--night)), var(--night) 72%); display: flex; flex-direction: column; padding: calc(var(--safe-t) + 14px) var(--pad) calc(var(--safe-b) + 22px); animation: fade 0.35s; --accent: var(--tide); --accent-2: var(--sky); --on-accent: #0e1b22; }
 .player[data-phase="hold"] { background: radial-gradient(110% 70% at 50% 44%, color-mix(in srgb, var(--sky) 13%, var(--night)), var(--night) 72%); }
 .player-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }

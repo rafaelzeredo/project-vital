@@ -438,3 +438,18 @@ no script errors, and the live `sw.js` reports `vital-v1.4.0`.
 - The food content was not reviewed by a dietitian. The Portuguese food names were not
   reviewed by a second person.
 
+
+## 9. Version 1.4.1 (24 December 2026)
+
+Owner report from an iPhone 16: during a breathing session, part of the screen behind
+showed at the bottom. He also asked to be able to move the start of a running fast.
+
+- While a session is open the app behind is now hidden and the player's background
+  continues below its own edge. The fault could not be reproduced here, so the fix
+  still needs to be confirmed on his phone.
+- Editing the start already existed (a small "since …" line under the clock) but was
+  not noticed. It is now a bordered button that says "Edit".
+- Unit tests 30 of 30; 17 WebKit steps passed locally, with new checks that the app is
+  hidden during a session, the player covers the bottom edge and the app returns after.
+  By hand in Chromium, a new fast was moved to 21:00 the day before and the clock
+  showed the full length.

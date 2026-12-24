@@ -54,11 +54,13 @@ export function startSession() {
   el.innerHTML = `
     <div class="player-top"><div class="rounds" id="p-rounds"></div><button class="btn ghost small" data-p="end">${L('End session', 'Encerrar sessão')}</button></div>
     <div class="player-stage"><div class="lung"><div class="rim"></div><div class="ball" id="p-ball"></div>
-      <svg class="target" id="p-target" viewBox="0 0 100 100" hidden><circle cx="50" cy="50" r="48" fill="none" stroke="rgba(236,231,220,.14)" stroke-width="1.2"/><circle id="p-target-arc" cx="50" cy="50" r="48" fill="none" stroke="#8EA2FF" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg>
+      <svg class="target" id="p-target" viewBox="0 0 100 100" hidden><circle cx="50" cy="50" r="48" fill="none" stroke="rgba(236,231,220,.14)" stroke-width="1.2"/><circle id="p-target-arc" cx="50" cy="50" r="48" fill="none" stroke="var(--sky)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg>
       <div class="read"><div class="big num" id="p-big"></div><div class="small" id="p-unit" style="font-weight:600"></div></div></div></div>
     <div class="cue" aria-live="polite"><div class="line" id="p-line"></div><div class="hint" id="p-hint"></div></div>
     <div class="player-controls" id="p-controls"></div>`;
   document.body.appendChild(el);
+  // Nothing of the screen underneath may show through while the session is open.
+  document.documentElement.classList.add('in-session');
 
   const S = live = {
     cfg, el, cycleMs: cycleSeconds(cfg) * 1000,
@@ -251,6 +253,7 @@ export function startSession() {
     if (!S.ended) cleanup();
     live = null;
     el.remove();
+    document.documentElement.classList.remove('in-session');
   }
 
   el.addEventListener('click', (ev) => {
