@@ -372,11 +372,6 @@ button.mark:active { transform: scale(0.92); }
 .sp-body h4 + p { color: var(--mist); }
 .sp-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
 .sp-nav .btn[disabled] { opacity: 0.3; }
-.sp-note { margin-top: 14px; font-size: 12.5px; line-height: 1.45; color: var(--haze); }
-.sp-note .link { color: var(--mist); text-decoration: underline; text-underline-offset: 2px; font-size: inherit; text-align: left; display: inline; }
-.notice { padding: 16px 18px; border-radius: var(--r-m); border: 1px solid var(--line-2); font-size: 14px; color: var(--mist); line-height: 1.5; }
-.notice b { color: var(--moon); font-weight: 600; }
-.notice + .notice { margin-top: 10px; }
 
 /* ------------------------------------------------------------------ Food */
 .food-top { display: flex; align-items: center; gap: 20px; width: 100%; padding: 18px 18px 18px 16px; text-align: left; color: var(--moon); }

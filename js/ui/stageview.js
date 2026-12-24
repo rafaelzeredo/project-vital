@@ -84,8 +84,6 @@ function draw() {
         <button class="btn ghost small" data-sp="prev" ${open === 0 ? 'disabled' : ''}>${icon('left', 16)} ${L('Previous', 'Anterior')}</button>
         <button class="btn ghost small" data-sp="next" ${open === STAGES.length - 1 ? 'disabled' : ''}>${L('Next', 'Próxima')} ${icon('right', 16)}</button>
       </div>
-      ${s.from >= 24 ? `<p class="sp-note">${L('Fasts longer than 24 hours carry more risk. Speak to a doctor first.', 'Jejuns de mais de 24 horas têm mais risco. Fale antes com um médico.')}</p>` : ''}
-      <p class="sp-note">${L('This is education, not medical advice. Fasting is not suitable for everyone.', 'Isto é educação, não orientação médica. O jejum não é indicado para todo mundo.')} <button class="link" data-act="health-info">${L('Read who should not fast without medical guidance.', 'Veja quem não deve jejuar sem orientação médica.')}</button></p>
     </div>`;
   panel.querySelector('.sp-body').scrollTop = 0;
   document.querySelectorAll('.dial .mark').forEach((m) => m.classList.toggle('sel', Number(m.dataset.i) === open));

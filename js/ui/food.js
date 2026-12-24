@@ -86,8 +86,7 @@ function tabHtml(tab) {
 
 function content(tab) {
   return `<div class="seg" role="tablist">${TABS().map(([v, l]) => `<button role="tab" aria-selected="${v === tab}" data-food-tab="${v}">${esc(l)}</button>`).join('')}</div>
-    <div class="food-tab" data-tab="${tab}">${tabHtml(tab)}</div>
-    <p class="sp-note">${L('This is education, not medical advice. Eating very little carbohydrate is not suitable for everyone.', 'Isto é educação, não orientação médica. Comer muito pouco carboidrato não é indicado para todo mundo.')} <button class="link" data-act="health-info">${L('Read who should speak to a doctor first.', 'Veja quem deve falar antes com um médico.')}</button></p>`;
+    <div class="food-tab" data-tab="${tab}">${tabHtml(tab)}</div>`;
 }
 
 export function openFood(start = 'plate') {

@@ -4,11 +4,9 @@ import { newId } from '../lib/fasting.js';
 import { buildICS, validTime, reminderTitle } from '../lib/reminders.js';
 import { dayKey, fmtClock } from '../lib/time.js';
 import { L, N, LANGS, getLang, locale } from '../lib/i18n.js';
-import { foodCautions } from '../lib/food.js';
 import { notificationState, askNotifications, notify } from './remind.js';
-import { safetyPoints } from './session.js';
 
-export const APP_VERSION = '1.4.1';
+export const APP_VERSION = '1.4.2';
 
 export const fastingCautions = () => [
   L('You are pregnant, trying to conceive, or breastfeeding.', 'Você está grávida, tentando engravidar ou amamentando.'),
@@ -18,20 +16,14 @@ export const fastingCautions = () => [
   L('You have a medical condition, take regular medication, or are underweight.', 'Você tem alguma condição médica, toma remédio de uso contínuo ou está abaixo do peso.'),
 ];
 
+// The app's one health warning: shown on first launch, and again only if asked for in Settings.
+export const warningHtml = () => `<p class="lede">${L('Fasting does not suit everyone. Speak to a doctor first if any of these apply:', 'O jejum não serve para todo mundo. Fale antes com um médico se algum destes for o seu caso:')}</p>
+  <ul class="checks">${fastingCautions().map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+  <p class="muted" style="margin-top:14px">${L('Fasts over 24 hours carry more risk. Practise breathing sitting or lying down, never in water or while driving. If you feel faint or unwell, stop.', 'Jejuns de mais de 24 horas têm mais risco. Pratique a respiração sentado ou deitado, nunca na água ou dirigindo. Se sentir fraqueza ou mal-estar, pare.')}</p>`;
+
 export function openHealthInfo() {
-  sheet({
-    title: L('Health and safety', 'Saúde e segurança'),
-    body: `<div class="group"><div class="h3">${L('Who should not fast without medical guidance', 'Quem não deve jejuar sem orientação médica')}</div>
-        <ul class="checks">${fastingCautions().map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-        <p class="muted" style="margin-top:14px">${L('Stop a fast and eat if you feel faint, confused, unusually weak or unwell. Drink water freely.', 'Interrompa o jejum e coma se sentir fraqueza, confusão, tontura ou mal-estar. Beba água à vontade.')}</p>
-        <p class="muted" style="margin-top:10px">${L('Fasts longer than 24 hours carry more risk, including mineral loss and problems when eating again. Do them only with medical guidance.', 'Jejuns de mais de 24 horas têm mais risco, incluindo perda de minerais e problemas ao voltar a comer. Faça só com orientação médica.')}</p></div>
-      <div class="group"><div class="h3">${L('Breathing practice', 'Prática de respiração')}</div>
-        <ul class="checks">${safetyPoints().map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>
-      <div class="group"><div class="h3">${L('Food', 'Alimentação')}</div>
-        <ul class="checks">${foodCautions().map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>`,
-  });
+  sheet({ title: L('Health and safety', 'Saúde e segurança'), body: warningHtml() });
 }
-act('health-info', () => openHealthInfo());
 
 // Sunday-first weekday names in the app's language.
 const dayName = (i, width) => new Date(2024, 0, 7 + i).toLocaleDateString(locale(), { weekday: width }).replace('.', '');

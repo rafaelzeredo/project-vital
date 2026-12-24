@@ -9,39 +9,15 @@ import * as A from '../audio.js';
 // The guided session. Every phase is timed from wall-clock timestamps, so a
 // breath hold keeps counting correctly even if the screen locks.
 
-export const safetyPoints = () => [
-  L('Practise sitting or lying down, somewhere safe. Never in or near water, in the bath, while driving, or standing.',
-    'Pratique sentado ou deitado, em lugar seguro. Nunca na água ou perto dela, no banho, dirigindo ou em pé.'),
-  L('Breath holds here are gentle and optional. Breathe the moment you feel the urge. Never force or compete.',
-    'As retenções aqui são suaves e opcionais. Respire assim que sentir vontade. Nunca force nem compita.'),
-  L('Tingling or light-headedness can happen. If you feel dizzy, faint or unwell, stop and breathe normally.',
-    'Formigamento ou leve tontura podem acontecer. Se sentir tontura forte, fraqueza ou mal-estar, pare e respire normalmente.'),
-  L('Skip breath holds and speak to a doctor first if you are pregnant, have epilepsy, a heart or blood-pressure condition, a history of fainting, or a serious lung condition.',
-    'Pule as retenções e fale antes com um médico se você está grávida, tem epilepsia, problema cardíaco ou de pressão, histórico de desmaios ou doença pulmonar séria.'),
-];
-
 // Shared by the end-of-session summary and the history detail.
 export const holdStats = (best, avg, totalMs) => `<div class="stats three"><div class="stat"><b>${fmtMS(best)}</b><span>${L('Longest hold', 'Maior retenção')}</span></div><div class="stat"><b>${fmtMS(avg)}</b><span>${L('Average hold', 'Retenção média')}</span></div><div class="stat"><b>${Math.max(1, Math.round(totalMs / 60000))}<small>min</small></b><span>${L('Total time', 'Tempo total')}</span></div></div>`;
 export const roundBars = (list, best) => `<div class="round-bars">${list.map((r, i) => `<div class="r"><span>${L('Round', 'Rodada')} ${i + 1}</span><span class="track"><i style="width:${Math.max(4, (r.retentionMs / best) * 100)}%"></i></span><span class="v">${fmtMS(r.retentionMs)}</span></div>`).join('')}</div>`;
 
 let live = null; // the running session, if any
 
-export function safetySheet(onAccept) {
-  sheet({
-    title: L('Before you breathe', 'Antes de respirar'),
-    body: `<ul class="checks">${safetyPoints().map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-      <button class="btn wide" id="safe-ok" style="margin-top:20px">${onAccept ? L('I understand, begin', 'Entendi, começar') : L('Close', 'Fechar')}</button>`,
-    onMount: (el, close) => $('#safe-ok', el).addEventListener('click', () => {
-      close();
-      if (onAccept) { store.update((s) => { s.settings.breath.safetyAck = true; }, { silent: true }); onAccept(); }
-    }),
-  });
-}
-
 export function startSession() {
   if (live) return;
   const cfg = { ...store.get().settings.breath };
-  if (!cfg.safetyAck) return safetySheet(() => startSession());
 
   // We are inside a tap, which is when browsers allow audio to start.
   const audioOk = (cfg.sound || cfg.ambient !== 'off') && A.unlock();

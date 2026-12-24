@@ -119,13 +119,3 @@ export const avoidGroups = () => AVOID.map(group);
 
 // Daily net carbohydrate range usually given for a ketogenic way of eating, in grams.
 export const NET_CARBS = { min: 20, max: 50 };
-
-// Who should speak to a doctor before eating this way.
-export const foodCautions = () => [
-  L('If you take medication for diabetes or blood pressure, speak to your doctor before cutting carbohydrate. Doses often need to change.',
-    'Se você toma remédio para diabetes ou pressão, fale com seu médico antes de cortar carboidrato. As doses muitas vezes precisam mudar.'),
-  L('Speak to a doctor first if you are pregnant or breastfeeding, under 18, or have kidney, liver, pancreas or gallbladder disease.',
-    'Fale antes com um médico se você está grávida ou amamentando, tem menos de 18 anos ou tem doença nos rins, no fígado, no pâncreas ou na vesícula.'),
-  L('Not suitable if you have or have had an eating disorder.',
-    'Não é indicado para quem tem ou já teve transtorno alimentar.'),
-];

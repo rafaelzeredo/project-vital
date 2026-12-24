@@ -129,21 +129,21 @@ const DEFS = [
     points: [
       ['Ketones keep rising, more slowly than before.', 'As cetonas continuam subindo, mais devagar que antes.'],
       ['The thyroid hormone T3 falls and resting energy use starts to drift down.', 'O hormônio tireoidiano T3 cai, e o gasto de energia em repouso começa a diminuir.'],
-      ['Sodium, potassium and magnesium losses add up. This is where medical supervision matters most.', 'As perdas de sódio, potássio e magnésio se acumulam. É aqui que o acompanhamento médico mais importa.'],
+      ['Sodium, potassium and magnesium losses add up.', 'As perdas de sódio, potássio e magnésio se acumulam.'],
     ],
   },
   {
     id: 'extended', from: 120, to: TIMELINE_HOURS, 
-    more: ['Cortisol tends to run higher, while leptin, T3 and the reproductive hormones stay low. When eating starts again, insulin surges and pulls phosphate, potassium and magnesium into the cells. After a long fast that shift can be large enough to be dangerous, which is why food is brought back slowly and with supervision.',
-      'O cortisol tende a ficar mais alto, enquanto a leptina, o T3 e os hormônios reprodutivos seguem baixos. Quando a alimentação recomeça, a insulina dispara e puxa fosfato, potássio e magnésio para dentro das células. Depois de um jejum longo, essa mudança pode ser grande o bastante para ser perigosa; por isso a comida volta devagar e com acompanhamento.'],
+    more: ['Cortisol tends to run higher, while leptin, T3 and the reproductive hormones stay low. When eating starts again, insulin surges and pulls phosphate, potassium and magnesium into the cells. After a long fast that shift can be large enough to be dangerous, which is why food is brought back slowly.',
+      'O cortisol tende a ficar mais alto, enquanto a leptina, o T3 e os hormônios reprodutivos seguem baixos. Quando a alimentação recomeça, a insulina dispara e puxa fosfato, potássio e magnésio para dentro das células. Depois de um jejum longo, essa mudança pode ser grande o bastante para ser perigosa; por isso a comida volta devagar.'],
     name: ['Prolonged fast', 'Jejum prolongado'],
     range: ['Roughly day 5 to day 7', 'Cerca do 5º ao 7º dia'],
     lead: ['The body now runs mainly on fat and ketones in a fairly steady state. What changes from here is the risk: minerals keep being lost, and eating again needs care.',
       'O corpo agora funciona principalmente com gordura e cetonas, em um estado bastante estável. O que muda daqui em diante é o risco: os minerais continuam se perdendo, e voltar a comer exige cuidado.'],
     points: [
       ['In long fasts, ketones come to supply most of the brain\'s energy.', 'Em jejuns longos, as cetonas passam a fornecer a maior parte da energia do cérebro.'],
+      ['Stored sugar stays very low, so the liver keeps making what little glucose is needed.', 'O açúcar armazenado continua muito baixo, e o fígado segue fabricando a pouca glicose necessária.'],
       ['Eating too much too fast after several days can cause dangerous shifts in phosphate, potassium and magnesium.', 'Comer muito e rápido depois de vários dias pode causar alterações perigosas de fosfato, potássio e magnésio.'],
-      ['Fasts of this length are normally done under medical supervision.', 'Jejuns deste tamanho normalmente são feitos com acompanhamento médico.'],
     ],
   },
 ];

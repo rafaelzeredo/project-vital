@@ -8,7 +8,7 @@ import { dueReminders, buildICS, reminderTitle, DEFAULT_REMINDERS } from '../js/
 import { L, N, dec, setLang, getLang, detectLang } from '../js/lib/i18n.js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defaults, normalize, parseImport } from '../js/lib/data.js';
-import { plate, carbGroups, avoidGroups, foodCautions, NET_CARBS } from '../js/lib/food.js';
+import { plate, carbGroups, avoidGroups, NET_CARBS } from '../js/lib/food.js';
 
 const at = (y, m, d, h = 0, mi = 0) => new Date(y, m - 1, d, h, mi).getTime();
 const rec = (start, end, targetH = 16, extra = {}) => ({ id: `r${start}`, start, end, pausedMs: 0, targetH, planId: '16:8', ...extra });
@@ -379,7 +379,7 @@ test('food: the plate is half vegetables, a quarter protein and a quarter fat', 
 
 test('food: every group has a symbol, a name and foods in both languages', () => {
   const ui = readFileSync(new URL('../js/ui/food.js', import.meta.url), 'utf8');
-  const snapshot = () => ({ plate: plate(), carbs: carbGroups(), avoid: avoidGroups(), cautions: foodCautions() });
+  const snapshot = () => ({ plate: plate(), carbs: carbGroups(), avoid: avoidGroups() });
   try {
     setLang('en');
     const en = snapshot();
@@ -397,7 +397,6 @@ test('food: every group has a symbol, a name and foods in both languages', () =>
       });
     }
     en.plate.forEach((x, i) => { assert.notEqual(pt.plate[i].text, x.text); assert.ok(new RegExp(`\\b${x.icon}: '<`).test(ui)); });
-    en.cautions.forEach((c, i) => assert.notEqual(pt.cautions[i], c));
     // No food sits on both lists.
     const allowed = new Set(en.carbs.flatMap((g) => g.items));
     for (const x of en.avoid.flatMap((g) => g.items)) assert.ok(!allowed.has(x), `${x} is both allowed and avoided`);

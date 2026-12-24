@@ -18,7 +18,7 @@ export function defaults(now = Date.now()) {
         retentionTarget: 0, recoveryHold: 15,
         meditation: true, meditationMin: 5, ambient: 'drone',
         sound: true, voice: false, voiceURI: '', haptics: true,
-        volGuide: 0.8, volAmbient: 0.5, safetyAck: false,
+        volGuide: 0.8, volAmbient: 0.5,
       },
       reminders: DEFAULT_REMINDERS.map((r) => ({ ...r, days: [...r.days] })),
     },
@@ -54,7 +54,7 @@ export function normalize(raw, now = Date.now()) {
   if (num(b.customCycle)) ob.customCycle = clamp(b.customCycle, LIMITS.cycle);
   if (['slow', 'medium', 'fast', 'custom'].includes(b.pace)) ob.pace = b.pace;
   if (['off', 'drone', 'tide', 'bowls'].includes(b.ambient)) ob.ambient = b.ambient;
-  for (const k of ['meditation', 'sound', 'voice', 'haptics', 'safetyAck']) if (typeof b[k] === 'boolean') ob[k] = b[k];
+  for (const k of ['meditation', 'sound', 'voice', 'haptics']) if (typeof b[k] === 'boolean') ob[k] = b[k];
   if (typeof b.voiceURI === 'string') ob.voiceURI = b.voiceURI;
   for (const k of ['volGuide', 'volAmbient']) if (num(b[k])) ob[k] = Math.min(1, Math.max(0, b[k]));
 

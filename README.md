@@ -45,7 +45,7 @@ no paid tier. Everything you record stays in the browser on your device.
 - English and Portuguese: the EN | PT button at the top of every page (and in
   Settings) switches all text, dates, numbers and the spoken guidance. It starts in
   the device's language.
-- Today dashboard, onboarding with a health notice, export and import of all data,
+- Today dashboard, one health notice at first launch, export and import of all data,
   works offline once loaded, installable on the Home Screen.
 
 ## Run it

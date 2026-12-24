@@ -44,11 +44,9 @@ r.avoidGroups = [...document.querySelectorAll('.sheet .fgroup .t')].map((e) => e
 r.avoidFirst = q('.sheet .fg-items').textContent;
 q('.sheet [data-food-tab=plate]').click(); await w(300);
 r.plateTab = [...document.querySelectorAll('.sheet .fgroup')].map((g) => g.querySelector('.fg-amt').textContent + ' ' + g.querySelector('.t').textContent);
-r.note = q('.sheet .sp-note').textContent.trim().slice(0, 44);
+r.noWarning = !q('.sheet .sp-note');
 r.namesAuthor = /berg/i.test(document.body.innerText);
 window.__shot = 'food';
-q('.sheet .sp-note [data-act=health-info]').click(); await w(500);
-r.healthGroups = [...document.querySelectorAll('.scrim:last-of-type .group > .h3')].map((e) => e.textContent);
 document.querySelectorAll('.scrim [data-close]').forEach((b) => b.click()); await w(500);
 r.sheetsClosed = !q('.scrim');
 window.scrollTo(0, 0); await w(200);
@@ -147,7 +145,7 @@ for (let i = 0; i < 12; i++) {
   r.stages.push(`${q('.stage-panel h3').textContent} (${q('.stage-panel .sp-meta').textContent}) hormones:${q('.stage-panel h4 + p').textContent.length}`);
   const n = q('.stage-panel [data-sp=next]'); if (n.disabled) break; n.click(); await w(200);
 }
-r.note = q('.stage-panel .sp-note').textContent.trim();
+r.noWarning = !q('.stage-panel .sp-note');
 // Tapping the icon of the open stage again closes the panel.
 document.querySelectorAll('#dial .mark')[9].click(); await w(500);
 r.closedByTappingAgain = !q('.stage-panel');
@@ -170,8 +168,8 @@ return { rounds: b.rounds, breaths: b.breaths, pace: b.pace, recovery: b.recover
 const q = (s) => document.querySelector(s), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const r = {};
 q('[data-act=breath-start]').click(); await w(300);
-r.safety = q('.sheet h2')?.textContent;
-q('#safe-ok').click(); await w(500);
+r.noPopup = !q('.sheet');
+await w(200);
 r.phase0 = q('.player').dataset.phase;
 const t = Date.now(); while (q('.player').dataset.phase !== 'breathe' && Date.now() - t < 8000) await w(100);
 await w(2600);
@@ -239,7 +237,7 @@ location.hash = '#/fast'; await w(500);
 q('[data-act=fast-start]').click(); await w(1200);
 r.fasting = q('.readout .state').textContent.trim(); r.stage = q('.stage-link .t').textContent;
 q('#dial .mark.next').click(); await w(600);
-r.panelStage = q('.stage-panel h3').textContent; r.hormones = q('.stage-panel h4').textContent; r.note = q('.stage-panel .sp-note').textContent.trim();
+r.panelStage = q('.stage-panel h3').textContent; r.hormones = q('.stage-panel h4').textContent; r.noWarning = !q('.stage-panel .sp-note');
 r.errors = window.__errs;
 return r;
 

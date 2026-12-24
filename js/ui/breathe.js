@@ -4,7 +4,7 @@ import { fmtMS, fmtWhen, fmtDur, fmtDay } from '../lib/time.js';
 import { PACES, LIMITS, clamp, cycleSeconds, estimateMs, breathStats, milestones, sessionBest } from '../lib/breath.js';
 import { L, N, dec } from '../lib/i18n.js';
 import * as A from '../audio.js';
-import { startSession, safetySheet, holdStats, roundBars } from './session.js';
+import { startSession, holdStats, roundBars } from './session.js';
 
 let root = null, sub = '';
 const tabs = () => [['', L('Session', 'Sessão')], ['history', L('History', 'Histórico')], ['progress', L('Progress', 'Progresso')]];
@@ -49,10 +49,6 @@ function homeView(s) {
         ${b.meditation ? `<div class="setting"><div><div class="t">${L('Meditation length', 'Duração da meditação')}</div></div>${stepper('b-medmin', `${b.meditationMin} min`)}</div>` : ''}
         <button class="row" data-act="breath-guidance"><span class="grow"><span class="t">${L('Sound, voice and guidance', 'Som, voz e orientação')}</span><div class="d">${[b.sound && L('Sound cues', 'Sons de guia'), b.voice && L('Voice', 'Voz'), b.haptics && L('Vibration', 'Vibração')].filter(Boolean).join(', ') || L('Visual guidance only', 'Só orientação visual')}</div></span>${icon('right', 16)}</button>
       </div>
-    </section>
-
-    <section class="section">
-      <div class="notice"><b>${L('Practise safely.', 'Pratique com segurança.')}</b> ${L('Sit or lie down. Never practise in water, in the bath or while driving. Breathe as soon as you want to: holds are never a competition.', 'Sente-se ou deite-se. Nunca pratique na água, no banho ou dirigindo. Respire assim que quiser: a retenção nunca é uma competição.')} <button class="link" data-act="breath-safety">${L('Read the safety guidance.', 'Leia as orientações de segurança.')}</button></div>
     </section>`;
 }
 
@@ -179,7 +175,6 @@ function render(el, subRoute = '') {
 
 act('breathe-tab', (t) => { location.hash = `#/breathe${t.dataset.v ? '/' + t.dataset.v : ''}`; });
 act('breath-start', () => startSession());
-act('breath-safety', () => safetySheet(null));
 act('breath-guidance', () => openGuidance());
 act('seg:pace', (t) => setCfg((b) => { b.pace = t.dataset.v; }));
 act('seg:ambient', (t) => { setCfg((b) => { b.ambient = t.dataset.v; }); if (A.ambientPlaying()) { if (t.dataset.v === 'off') A.stopAmbient(0.6); else A.startAmbient(t.dataset.v); } });

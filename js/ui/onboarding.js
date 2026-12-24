@@ -1,8 +1,8 @@
 import * as store from '../store.js';
-import { $, esc, ring, langButton } from './kit.js';
+import { $, ring, langButton } from './kit.js';
 import { lotus } from './stageview.js';
 import { L } from '../lib/i18n.js';
-import { fastingCautions } from './settings.js';
+import { warningHtml } from './settings.js';
 
 export function showOnboarding() {
   const el = document.createElement('div');
@@ -15,8 +15,7 @@ export function showOnboarding() {
     () => `${brand}<h1>${L('Fast with patience. Breathe with attention.', 'Jejue com paciência. Respire com atenção.')}</h1>
       <p class="lede">${L('Vital is a quiet companion for intermittent fasting and guided breathwork. No account, no subscription, nothing to buy.', 'O Vital é um companheiro tranquilo para jejum intermitente e respiração guiada. Sem conta, sem assinatura, nada para comprar.')}</p>`,
     () => `<h1>${L('Before you begin', 'Antes de começar')}</h1>
-      <p class="lede">${L('Fasting does not suit everyone. Speak to a doctor first if any of these apply:', 'O jejum não serve para todo mundo. Fale antes com um médico se algum destes for o seu caso:')}</p>
-      <ul class="checks">${fastingCautions().map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+      ${warningHtml()}
       <label class="agree"><input type="checkbox" id="ob-agree" ${agreed ? 'checked' : ''}><span>${L('I have read this, and I will stop if I feel unwell.', 'Li isto e vou parar se me sentir mal.')}</span></label>`,
     () => `<h1>${L('Yours alone', 'Só seu')}</h1>
       <p class="lede">${L('Everything you record stays on this device. Nothing is uploaded, and there is nothing to sign in to.', 'Tudo o que você registra fica neste aparelho. Nada é enviado, e não há login.')}</p>
